@@ -1,0 +1,9 @@
+{
+  "name": "SAT Paper Cram",
+  "short_name": "SAT Cram",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7EBDA",
+  "theme_color": "#EBC27A",
+  "orientation": "portrait-primary"
+}
