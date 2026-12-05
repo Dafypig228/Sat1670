@@ -769,18 +769,40 @@
     cleanSearchText(str) {
       if (!str) return "";
       return String(str)
-        .replace(/<[^>]+>/g, " ")
+        .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
         .replace(/&nbsp;/gi, " ")
         .replace(/&amp;/gi, "&")
         .replace(/&lt;/gi, "<")
         .replace(/&gt;/gi, ">")
         .replace(/&quot;/gi, '"')
         .replace(/&#39;|&apos;/gi, "'")
-        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, " $1/$2 ")
-        .replace(/[$^{}\\]/g, " ")
+        .replace(/\\(left|right|text|mathrm|mathbf|mathit|displaystyle|overline|underline|bar|hat)\b/g, " ")
+        .replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g, " $1/$2 ")
+        .replace(/\\[dt]?frac\b/g, " ")
+        .replace(/\\sqrt\b|√/gi, " sqrt ")
+        .replace(/\\pi\b|π/gi, " pi ")
+        .replace(/\\theta\b|θ/gi, " theta ")
+        .replace(/\\alpha\b|α/gi, " alpha ")
+        .replace(/\\beta\b|β/gi, " beta ")
+        .replace(/\^\s*\\circ|\\circ\b|\\degree\b|°/gi, " degree ")
+        .replace(/<=|\\leq?\b|≤/gi, " leq ")
+        .replace(/>=|\\geq?\b|≥/gi, " geq ")
+        .replace(/!=|\\neq?\b|≠/gi, " neq ")
+        .replace(/\\approx\b|≈/gi, " approx ")
+        .replace(/\\pm\b|±/gi, " pm ")
+        .replace(/\\infty\b|∞/gi, " infinity ")
+        .replace(/\\angle\b|∠/gi, " angle ")
+        .replace(/\\triangle\b|△/gi, " triangle ")
+        .replace(/\\perp\b|⊥/gi, " perpendicular ")
+        .replace(/\\parallel\b|∥/gi, " parallel ")
+        .replace(/%/g, " percent ")
+        .replace(/\\(times|cdot)\b|[×·•]/g, " ")
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => " " + "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c) + " ")
         .replace(/[’‘]/g, "'")
         .replace(/[“”]/g, '"')
-        .replace(/[—–]/g, "-")
+        .replace(/[—–−]/g, "-")
+        .replace(/[$^{}\\]/g, " ")
+        .replace(/(\d)(?!(?:st|nd|rd|th)\b)([a-zA-Z])/gi, "$1 $2")
         .replace(/\s+/g, " ")
         .trim();
     },
@@ -791,10 +813,10 @@
         return;
       }
       const ms = new window.MiniSearch({
-        fields: ["id", "skill", "domain", "prompt", "passage", "options", "explanation", "trickyReason", "sources"],
+        fields: ["id", "section", "difficulty", "type", "skill", "domain", "prompt", "passage", "options", "explanation", "trickyReason", "sources"],
         searchOptions: {
           combineWith: "AND",
-          prefix: true,
+          prefix: term => term.length >= 3,
           fuzzy: term => (term.length >= 4 ? 0.2 : false),
           boost: {
             skill: 3,
@@ -813,6 +835,9 @@
         const optRaw = (q.options || []).map(o => o.text || "").join(" ");
         return {
           id: q.id,
+          section: q.section || "",
+          difficulty: q.difficulty || "",
+          type: q.type || "",
           skill: q.skill || "",
           domain: q.domain || "",
           prompt: Domain.cleanSearchText(q.prompt),
@@ -832,7 +857,21 @@
       const useTextSearch = !!(qStr && !/^\d+$/.test(qStr));
       let searchRank = null;
       if (useTextSearch && Domain._searchIndex) {
-        const hits = Domain._searchIndex.search(Domain.cleanSearchText(qStr));
+        const cleanedQuery = Domain.cleanSearchText(qStr);
+        let hits = Domain._searchIndex.search(cleanedQuery);
+        if (!hits.length) {
+          const stop = new Set(["the","a","an","is","are","was","were","be","of","in","on","to","for","and","or","what","which","if","that","this","with","as","by","at","from","find","solve","value","calculate","determine","many","much","true","must","could","would","following","below","above","given"]);
+          const wordsOnly = cleanedQuery.split(/[^\p{L}\p{N}]+/u).filter(w => /\p{L}/u.test(w) && !stop.has(w.toLowerCase()));
+          if (wordsOnly.length) {
+            hits = Domain._searchIndex.search(wordsOnly.join(" "));
+            if (!hits.length && wordsOnly.length >= 2) {
+              const minMatches = Math.max(2, Math.ceil(wordsOnly.length * 0.5));
+              hits = Domain._searchIndex.search(wordsOnly.join(" "), { combineWith: "OR" })
+                .filter(h => Object.keys(h.match || {}).length >= minMatches)
+                .slice(0, 30);
+            }
+          }
+        }
         searchRank = new Map(hits.map((h, idx) => [h.id, idx]));
       }
       const fallbackTerms = useTextSearch && !searchRank
