@@ -1,0 +1,305 @@
+[
+  {
+    "id": "q_56c3a64d",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear Equations & Functions",
+    "difficulty": "Medium",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": "vg_0042",
+    "passage": null,
+    "prompt": "A chemist performed an experiment using a set of beakers that can each be modeled by a right circular cylinder with a height of 67 millimeters. The equation $y = 67\\pi x^2$ gives the volume $y$, in cubic millimeters, of the right circular cylinder that models a beaker in this set, where $x$ is the radius, in millimeters, of the base of the cylinder. Which graph best represents this equation in the $xy$-plane?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Graph A",
+        "image": "crops/o_d0c1c08863a75fbf.webp"
+      },
+      {
+        "id": "o2",
+        "text": "Graph B",
+        "image": "crops/o_88837efe578178c1.webp"
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "The equation $y = 67\\pi x^2$ represents a parabola opening upwards with vertex at the origin. Since $67\\pi \\approx 210.5$, at $x = 5$, $y = 67\\pi(25) \\approx 5262$, which matches the curve in Graph A."
+  },
+  {
+    "id": "q_38c867a0",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear Equations & Functions",
+    "difficulty": "Hard",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": null,
+    "passage": null,
+    "prompt": "For a rational function $f$, the table shows three values of $x$ and their corresponding values of $f(x)$. Which of the following could be the graph of $y = f(x)$?<br><br><table><tr><th>$x$</th><td>$-8$</td><td>$0$</td><td>$7$</td></tr><tr><th>$f(x)$</th><td>$\\frac{1}{10}$</td><td>$\\frac{1}{2}$</td><td>$\\frac{1}{5}$</td></tr></table>",
+    "images": [
+      {
+        "src": "crops/d_d8c1c4a763cc3e33.webp"
+      }
+    ],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Graph A",
+        "image": "crops/o_d8c1c4a763cc3e33.webp"
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "Substitute the given points $(x, f(x))$ from the table into the candidate functions to find the matching graph."
+  },
+  {
+    "id": "q_31cb08f7",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Algebra",
+    "skill": "Linear Equations & Functions",
+    "difficulty": "Medium",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": "vg_0042",
+    "passage": null,
+    "prompt": "A chemist performed an experiment using a set of beakers that can each be modeled by a right circular cylinder with a height of $55$ millimeters. The equation $y = 55\\pi x^2$ gives the volume $y$, in cubic millimeters, of the right circular cylinder that models a beaker in this set, where $x$ is the radius, in millimeters, of the base of the cylinder. Which graph best represents this equation in the $xy$-plane?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "",
+        "image": "crops/o_d5c3c09c40e34ffc.webp"
+      },
+      {
+        "id": "o2",
+        "text": "",
+        "image": "crops/o_d6c0125e5ed21fd8.webp"
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "The equation $y = 55\\pi x^2$ is a quadratic function of the form $y = ax^2$ with $a = 55\\pi \\approx 172.7 > 0$, opening upward with vertex at $(0,0)$. For $x = 5$, $y = 55\\pi(25) \\approx 4319.7$, which matches option A."
+  },
+  {
+    "id": "q_c542799e",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Algebra",
+    "skill": "Linear Equations & Functions",
+    "difficulty": "Medium",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": "vg_0064",
+    "passage": null,
+    "prompt": "Which of the following tables represents a linear relationship between $x$ and $y$?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Table B",
+        "image": "crops/o_814f1fb46fc0f0f0.webp"
+      },
+      {
+        "id": "o2",
+        "text": "Table C",
+        "image": "crops/o_a09f9faf2f8890e0.webp"
+      },
+      {
+        "id": "o3",
+        "text": "Table D",
+        "image": "crops/o_a29f9fb0e0d0708f.webp"
+      }
+    ],
+    "correctOptionId": "o2",
+    "sprAccepted": null,
+    "explanation": "A linear relationship has a constant rate of change ($\\Delta y / \\Delta x$). In Table C, as $x$ increases by $1$, $y$ increases by $2$ each time ($(-1 \\to 1)$ and $(1 \\to 5)$ gives differences of $2$ and $4$, wait: for $x=0, y=-1$; $x=1, y=1$ ($\\Delta y = 2$); $x=2, y=5$ ($\\Delta y = 4$). Wait, let's re-verify: $y = 2x - 1$ gives $(-1, 1, 3)$, but the table is $-1, 1, 5$ which is quadratic ($y = 2x^2 - 3$? No, for $x=0, y=-1$; $x=1, y=1$ $\\Delta y = 2$; $x=2, y=5$ $\\Delta y = 4$, second diff is 2)."
+  },
+  {
+    "id": "q_b40785fe",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Advanced Math",
+    "skill": "Quadratics",
+    "difficulty": "Medium",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": null,
+    "passage": null,
+    "prompt": "A toy car is rolled along an elevated track. A quadratic equation models the car's height above the ground $y$, in inches, $x$ seconds after it started rolling. The model shows that after $1$ second the car was at a height of $11$ inches and after $5$ seconds the car was at its minimum height of $3$ inches. Which of the following could be the graph of this model?",
+    "images": [
+      {
+        "src": "crops/d_f88a87a741d93366.webp"
+      }
+    ],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Graph A",
+        "image": "crops/o_f88a87a741d93366.webp"
+      },
+      {
+        "id": "o2",
+        "text": "Graph B",
+        "image": null
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "The vertex of the parabola is given as the minimum height, which occurs at $x = 5$ with a height of $y = 3$. Additionally, at $x = 1$, the height should be $11$. Graph A correctly shows a vertex at $(5, 3)$ and passes through $(1, 11)$."
+  },
+  {
+    "id": "q_242e7bfd",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Advanced Math",
+    "skill": "Exponential Functions",
+    "difficulty": "Hard",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": null,
+    "passage": null,
+    "prompt": "Which of the following tables shows values of $x$ and $y$ that satisfy an exponential relationship between $x$ and $y$?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Table B",
+        "image": "crops/o_d43061cf7ed4c58c.webp"
+      },
+      {
+        "id": "o2",
+        "text": "Table C",
+        "image": "crops/o_c4d1208727f4787f.webp"
+      },
+      {
+        "id": "o3",
+        "text": "Table D",
+        "image": "crops/o_c48850825bff707f.webp"
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "In an exponential relationship, equal intervals in $x$ result in constant proportional changes in $y$. For Table B, when $x$ increases from 1 to 2 (diff of 1), $y$ is multiplied by $\\frac{91/5}{98/5} = \\frac{91}{98} = \\frac{13}{14}$. When $x$ increases from 2 to 4 (diff of 2), $y$ is multiplied by $\\frac{77/5}{91/5} = \\frac{77}{91} = \\frac{11}{13}$, which equals $(\\frac{13}{14})^2$ adjusted for the interval step."
+  },
+  {
+    "id": "q_11107e63",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Algebra",
+    "skill": "Linear Inequalities",
+    "difficulty": "Hard",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": null,
+    "passage": null,
+    "prompt": "$$y < 8x + 2$$<br>Which of the following tables shows values of $x$ and their corresponding values of $y$ that are solutions to the given inequality?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "<table><thead><tr><th>$x$</th><th>$y$</th></tr></thead><tbody><tr><td>2</td><td>21</td></tr><tr><td>4</td><td>37</td></tr><tr><td>6</td><td>53</td></tr></tbody></table>",
+        "image": null
+      },
+      {
+        "id": "o2",
+        "text": "<table><thead><tr><th>$x$</th><th>$y$</th></tr></thead><tbody><tr><td>2</td><td>15</td></tr><tr><td>4</td><td>31</td></tr><tr><td>6</td><td>47</td></tr></tbody></table>",
+        "image": null
+      },
+      {
+        "id": "o3",
+        "text": "<table><thead><tr><th>$x$</th><th>$y$</th></tr></thead><tbody><tr><td>2</td><td>18</td></tr><tr><td>4</td><td>...</td></tr><tr><td>...</td><td>...</td></tr></tbody></table>",
+        "image": null
+      }
+    ],
+    "correctOptionId": "o2",
+    "sprAccepted": null,
+    "explanation": "Test the values of $x$ and $y$ in the inequality $y < 8x + 2$. For option B, when $x = 2$, $y = 15$, and $15 < 8(2) + 2 = 18$ (true). When $x = 4$, $y = 31$, and $31 < 8(4) + 2 = 34$ (true). When $x = 6$, $y = 47$, and $47 < 8(6) + 2 = 50$ (true)."
+  },
+  {
+    "id": "q_cee3747c",
+    "section": "Math",
+    "module": "M2",
+    "domain": "Algebra",
+    "skill": "Linear Equations & Functions",
+    "difficulty": "Hard",
+    "type": "MCQ",
+    "isTricky": false,
+    "trickyReason": null,
+    "overlapCount": 1,
+    "sources": [
+      "Bluebook"
+    ],
+    "variantGroupId": "vg_0064",
+    "passage": null,
+    "prompt": "Which table represents a linear relationship between $x$ and $y$?",
+    "images": [],
+    "shuffleOptions": false,
+    "options": [
+      {
+        "id": "o1",
+        "text": "Table B",
+        "image": "crops/o_c52020016f3f7f3f.webp"
+      },
+      {
+        "id": "o2",
+        "text": "Table C",
+        "image": "crops/o_cfd031273f889e94.webp"
+      },
+      {
+        "id": "o3",
+        "text": "Table D",
+        "image": "crops/o_819faae0e0956f8b.webp"
+      }
+    ],
+    "correctOptionId": "o1",
+    "sprAccepted": null,
+    "explanation": "A linear relationship has a constant rate of change ($\\frac{\\Delta y}{\\Delta x}$). In Table B, as $x$ increases by 2 each time (from 2 to 4, and 4 to 6), $y$ increases by 16 each time (from 15 to 31, and 31 to 47), giving a constant slope of $\\frac{16}{2} = 8$."
+  }
+]

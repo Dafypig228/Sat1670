@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js"></script>
 
   <style>
     :root {
@@ -763,8 +764,80 @@
       });
     },
 
+    _searchIndex: null,
+
+    cleanSearchText(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, " $1/$2 ")
+        .replace(/[$^{}\\]/g, " ")
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[—–]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+    },
+
+    buildSearchIndex(questions) {
+      if (typeof window.MiniSearch !== "function") {
+        Domain._searchIndex = null;
+        return;
+      }
+      const ms = new window.MiniSearch({
+        fields: ["id", "skill", "domain", "prompt", "passage", "options", "explanation", "trickyReason", "sources"],
+        searchOptions: {
+          combineWith: "AND",
+          prefix: true,
+          fuzzy: term => (term.length >= 4 ? 0.2 : false),
+          boost: {
+            skill: 3,
+            domain: 2.5,
+            prompt: 2,
+            passage: 1.5,
+            options: 1.2,
+            trickyReason: 1.2,
+            explanation: 0.7
+          }
+        }
+      });
+      const docs = questions.map(q => {
+        const p = q.passage;
+        const pRaw = !p ? "" : (typeof p === "string" ? p : [p.text, p.text1, p.text2].filter(Boolean).join(" "));
+        const optRaw = (q.options || []).map(o => o.text || "").join(" ");
+        return {
+          id: q.id,
+          skill: q.skill || "",
+          domain: q.domain || "",
+          prompt: Domain.cleanSearchText(q.prompt),
+          passage: Domain.cleanSearchText(pRaw),
+          options: Domain.cleanSearchText(optRaw),
+          explanation: Domain.cleanSearchText(q.explanation),
+          trickyReason: Domain.cleanSearchText(q.trickyReason),
+          sources: (q.sources || []).join(" ")
+        };
+      });
+      ms.addAll(docs);
+      Domain._searchIndex = ms;
+    },
+
     filterQuestions(questions, f, progressStates, starredMap) {
-      const qStr = (f.search || "").trim().toLowerCase();
+      const qStr = (f.search || "").trim();
+      const useTextSearch = !!(qStr && !/^\d+$/.test(qStr));
+      let searchRank = null;
+      if (useTextSearch && Domain._searchIndex) {
+        const hits = Domain._searchIndex.search(Domain.cleanSearchText(qStr));
+        searchRank = new Map(hits.map((h, idx) => [h.id, idx]));
+      }
+      const fallbackTerms = useTextSearch && !searchRank
+        ? Domain.cleanSearchText(qStr).toLowerCase().split(/\s+/).filter(Boolean)
+        : null;
       const seenVariants = new Set();
 
       const out = questions.filter(q => {
@@ -786,10 +859,18 @@
         if (f.status === "Starred" && !starredMap[q.id]) return false;
         if (f.status === "Review" && st !== "wrong" && st !== "fixed" && !starredMap[q.id]) return false;
 
-        if (qStr && !/^\d+$/.test(qStr)) {
-          const hay = `${q.prompt} ${q.domain} ${q.skill} ${q.sources.join(" ")} ${q.trickyReason || ""} ${q.passage ? JSON.stringify(q.passage) : ""}`.toLowerCase();
-          if (!hay.includes(qStr)) return false;
+        if (searchRank) {
+          if (!searchRank.has(q.id)) return false;
+        } else if (fallbackTerms) {
+          const p = q.passage;
+          const pRaw = !p ? "" : (typeof p === "string" ? p : [p.text, p.text1, p.text2].filter(Boolean).join(" "));
+          const optRaw = (q.options || []).map(o => o.text || "").join(" ");
+          const hay = Domain.cleanSearchText(
+            `${q.id} ${q.prompt} ${q.domain} ${q.skill} ${q.sources.join(" ")} ${q.trickyReason || ""} ${pRaw} ${optRaw} ${q.explanation || ""}`
+          ).toLowerCase();
+          if (!fallbackTerms.every(t => hay.includes(t))) return false;
         }
+
         if (f.onePerVariant && q.variantGroupId) {
           if (seenVariants.has(q.variantGroupId)) return false;
           seenVariants.add(q.variantGroupId);
@@ -804,6 +885,8 @@
           const j = Math.floor(Math.random() * (i + 1));
           [out[i], out[j]] = [out[j], out[i]];
         }
+      } else if (searchRank) {
+        out.sort((a, b) => searchRank.get(a.id) - searchRank.get(b.id));
       }
       return out;
     },
@@ -2253,6 +2336,7 @@
     session.filters.sources = new Set(allSources);
     session.filters.excludedThemes = new Set();
     session.shuffleCache = {};
+    Domain.buildSearchIndex(questions);
   }
 
   function clearTimer() {

@@ -1,11 +1,6 @@
-# Keep raw/messy photos and intermediate pipeline files out of GitHub
-raw/
 raw_photos/
-photos/
 _pdf_pages/
+.pipeline_cache.jsonl
 .pipeline_cache.json
 __pycache__/
-*.pyc
-.env
-.DS_Store
-Thumbs.db
+*.pdf
