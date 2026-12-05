@@ -666,6 +666,26 @@
       display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
 
+    .scope-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .scope-pill {
+      border: 1.5px solid var(--border); border-radius: 999px; padding: 3px 10px;
+      font-size: 12px; font-weight: 500; cursor: pointer; background: var(--paper); color: var(--muted);
+    }
+    .scope-pill.active { background: var(--gold); color: var(--gold-text); font-weight: 600; }
+    .search-hit-list { display: flex; flex-direction: column; gap: 7px; }
+    .search-hit-row {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 2px solid var(--border); border-radius: 14px; background: var(--paper); box-shadow: var(--sh-tile);
+    }
+    .search-hit-row.current { outline: 2.5px solid var(--text); }
+    .search-hit-main {
+      flex: 1; min-width: 0; text-align: left; background: none; border: none;
+      padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    }
+    .search-hit-preview {
+      font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     /* Mobile Optimization (< 640px) */
     @media (max-width: 640px) {
       .desk-shell { padding: 8px 10px calc(94px + env(safe-area-inset-bottom)); }
@@ -807,6 +827,43 @@
         .trim();
     },
 
+    _simTokens(q) {
+      const p = q.passage;
+      const pRaw = !p ? "" : (typeof p === "string" ? p : [p.text, p.text1, p.text2].filter(Boolean).join(" "));
+      const txt = Domain.cleanSearchText(`${pRaw} ${q.prompt || ""}`).toLowerCase();
+      const stop = new Set(["the","a","an","is","are","was","were","be","of","in","on","to","for","and","or","what","which","if","that","this","with","as","by","at","from"]);
+      return new Set(txt.split(/[^\p{L}\p{N}]+/u).filter(w => /\p{L}/u.test(w) && !stop.has(w)));
+    },
+
+    _promptSkeleton(q) {
+      return Domain.cleanSearchText(q.prompt || "").toLowerCase().replace(/\d+(?:\.\d+)?/g, "#").replace(/\s+/g, " ").trim();
+    },
+
+    getSimilarIds(targetQ, candidates) {
+      const out = new Set([targetQ.id]);
+      const tokA = Domain._simTokens(targetQ);
+      const skelA = Domain._promptSkeleton(targetQ);
+
+      for (const q of candidates) {
+        if (q.id === targetQ.id) continue;
+        if (targetQ.variantGroupId && q.variantGroupId === targetQ.variantGroupId) {
+          out.add(q.id);
+          continue;
+        }
+        if (tokA.size < 3) {
+          if (skelA && Domain._promptSkeleton(q) === skelA) out.add(q.id);
+          continue;
+        }
+        const tokB = Domain._simTokens(q);
+        if (tokB.size < 3) continue;
+        let inter = 0;
+        for (const t of tokA) if (tokB.has(t)) inter++;
+        const union = tokA.size + tokB.size - inter;
+        if (union > 0 && inter / union >= 0.55) out.add(q.id);
+      }
+      return out;
+    },
+
     buildSearchIndex(questions) {
       if (typeof window.MiniSearch !== "function") {
         Domain._searchIndex = null;
@@ -855,18 +912,28 @@
     filterQuestions(questions, f, progressStates, starredMap) {
       const qStr = (f.search || "").trim();
       const useTextSearch = !!(qStr && !/^\d+$/.test(qStr));
+      const scopeMap = {
+        options: ["options"],
+        prompt: ["prompt"],
+        passage: ["passage"],
+        explanation: ["explanation"],
+        skill: ["skill", "domain"]
+      };
+      const targetFields = scopeMap[f.searchScope] || undefined;
+
       let searchRank = null;
       if (useTextSearch && Domain._searchIndex) {
         const cleanedQuery = Domain.cleanSearchText(qStr);
-        let hits = Domain._searchIndex.search(cleanedQuery);
+        const opts = targetFields ? { fields: targetFields } : {};
+        let hits = Domain._searchIndex.search(cleanedQuery, opts);
         if (!hits.length) {
           const stop = new Set(["the","a","an","is","are","was","were","be","of","in","on","to","for","and","or","what","which","if","that","this","with","as","by","at","from","find","solve","value","calculate","determine","many","much","true","must","could","would","following","below","above","given"]);
           const wordsOnly = cleanedQuery.split(/[^\p{L}\p{N}]+/u).filter(w => /\p{L}/u.test(w) && !stop.has(w.toLowerCase()));
           if (wordsOnly.length) {
-            hits = Domain._searchIndex.search(wordsOnly.join(" "));
+            hits = Domain._searchIndex.search(wordsOnly.join(" "), opts);
             if (!hits.length && wordsOnly.length >= 2) {
               const minMatches = Math.max(2, Math.ceil(wordsOnly.length * 0.5));
-              hits = Domain._searchIndex.search(wordsOnly.join(" "), { combineWith: "OR" })
+              hits = Domain._searchIndex.search(wordsOnly.join(" "), { ...opts, combineWith: "OR" })
                 .filter(h => Object.keys(h.match || {}).length >= minMatches)
                 .slice(0, 30);
             }
@@ -880,6 +947,7 @@
       const seenVariants = new Set();
 
       const out = questions.filter(q => {
+        if (useTextSearch && f.skippedIds?.has(q.id)) return false;
         if (f.section !== "ALL" && q.section !== f.section) return false;
         if (f.trickyOnly && !q.isTricky) return false;
         if (f.difficulty !== "ALL" && q.difficulty !== f.difficulty) return false;
@@ -904,9 +972,15 @@
           const p = q.passage;
           const pRaw = !p ? "" : (typeof p === "string" ? p : [p.text, p.text1, p.text2].filter(Boolean).join(" "));
           const optRaw = (q.options || []).map(o => o.text || "").join(" ");
-          const hay = Domain.cleanSearchText(
-            `${q.id} ${q.prompt} ${q.domain} ${q.skill} ${q.sources.join(" ")} ${q.trickyReason || ""} ${pRaw} ${optRaw} ${q.explanation || ""}`
-          ).toLowerCase();
+          const byScope = {
+            options: optRaw,
+            prompt: q.prompt || "",
+            passage: pRaw,
+            explanation: q.explanation || "",
+            skill: `${q.skill} ${q.domain}`
+          };
+          const hayRaw = byScope[f.searchScope] ?? `${q.id} ${q.prompt} ${q.domain} ${q.skill} ${q.sources.join(" ")} ${q.trickyReason || ""} ${pRaw} ${optRaw} ${q.explanation || ""}`;
+          const hay = Domain.cleanSearchText(hayRaw).toLowerCase();
           if (!fallbackTerms.every(t => hay.includes(t))) return false;
         }
 
@@ -1331,6 +1405,8 @@
     refs.banner.addEventListener("click", (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "clear-mode") cb.onClearQuickMode();
+      else if (act === "skip-similar") cb.onSkipCurrentSimilar();
+      else if (act === "reset-skipped") cb.onResetSkipped();
     });
 
     refs.bottomCapsule.addEventListener("click", (e) => {
@@ -1378,7 +1454,16 @@
           </div>
         `;
 
-        if (vm.activeModeLabel) {
+        if (vm.searchActive) {
+          refs.banner.innerHTML = `<div class="active-banner">
+            <span>🔎 "${Core.esc(vm.searchQuery)}" (${Core.esc(vm.searchScopeLabel)})${vm.skippedCount ? ` · ${vm.skippedCount} skipped` : ""}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${vm.hasCard ? `<button class="btn sm" data-act="skip-similar">✕ Not this? Skip similar</button>` : ""}
+              ${vm.skippedCount ? `<button class="btn sm" data-act="reset-skipped">↺ Restore (${vm.skippedCount})</button>` : ""}
+              <button class="btn sm" data-act="clear-mode">✕ Clear</button>
+            </div>
+          </div>`;
+        } else if (vm.activeModeLabel) {
           refs.banner.innerHTML = `<div class="active-banner">
             <span>${Core.esc(vm.activeModeLabel)}</span>
             <button class="btn sm" data-act="clear-mode">✕ Exit Mode</button>
@@ -1826,6 +1911,9 @@
       else if (act === "themes-none") cb.onAllThemes(false);
       else if (act === "src") cb.onToggleSource(btn.dataset.val);
       else if (act === "mod") cb.onToggleModule(btn.dataset.val);
+      else if (act === "scope") cb.onSetScope(btn.dataset.val);
+      else if (act === "skip-similar") cb.onSkipSimilar(btn.dataset.qid);
+      else if (act === "reset-skipped") cb.onResetSkipped();
       else if (act === "jump") cb.onJumpTo(btn.dataset.tabId, btn.dataset.qId);
     });
 
@@ -1843,9 +1931,44 @@
       }
     });
 
+    function previewText(q, scope) {
+      if (!q) return "";
+      let raw = q.prompt || "";
+      if (scope === "options" && q.options?.length) {
+        raw = q.options.map((o, i) => `${"ABCD"[i]}) ${o.text || ""}`).join(" · ");
+      } else if (scope === "passage" && q.passage) {
+        raw = typeof q.passage === "string" ? q.passage : [q.passage.text, q.passage.text1, q.passage.text2].filter(Boolean).join(" ");
+      } else if (scope === "explanation" && q.explanation) {
+        raw = q.explanation;
+      }
+      const txt = Domain.cleanSearchText(raw);
+      return txt.length > 110 ? txt.slice(0, 110) + "…" : txt;
+    }
+
     function buildGridHTML(vm) {
       if (!vm.tabs.length) {
-        return `<div style="padding:18px 0; text-align:center; color:var(--muted);">No questions match these filters.</div>`;
+        return `<div style="padding:18px 0; text-align:center; color:var(--muted);">No questions match these filters.${vm.filters.skippedIds?.size ? ` <button class="btn sm" data-act="reset-skipped">↺ Restore skipped (${vm.filters.skippedIds.size})</button>` : ""}</div>`;
+      }
+      const isSearching = !!(vm.filters.search.trim() && !/^\d+$/.test(vm.filters.search.trim()));
+      if (isSearching) {
+        return vm.tabs.map(t => `
+          <div class="picker-group">
+            <div class="picker-group-title">${Core.esc(t.label)} (${t.ids.length} matches)</div>
+            <div class="search-hit-list">
+              ${t.ids.map((id, idx) => {
+                const q = vm.byId[id];
+                const cur = id === vm.currentId ? "current" : "";
+                return `<div class="search-hit-row ${cur}">
+                  <button class="search-hit-main" data-act="jump" data-tab-id="${t.id}" data-q-id="${id}">
+                    <span style="font-size:12px; font-weight:600;">#${idx + 1} · ${Core.esc(q.section)} · ${Core.esc(q.skill)} · ${q.difficulty}</span>
+                    <span class="search-hit-preview">${Core.esc(previewText(q, vm.filters.searchScope))}</span>
+                  </button>
+                  <button class="btn sm" data-act="skip-similar" data-qid="${id}" title="Skip this &amp; all similar">✕ Skip similar</button>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
       }
       return vm.tabs.map(t => `
         <div class="picker-group">
@@ -1918,8 +2041,15 @@
           <div class="filter-block">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <input id="pickerSearch" class="search-input" type="text" placeholder="Search text/skill, or type # + Enter..." value="${Core.esc(vm.filters.search)}" />
+              ${vm.filters.skippedIds?.size ? `<button class="btn sm" data-act="reset-skipped">↺ Unskip (${vm.filters.skippedIds.size})</button>` : ""}
               ${advCount > 0 || vm.filters.section !== "ALL" || vm.filters.skill !== "ALL" || vm.filters.theme !== "ALL" || vm.filters.difficulty !== "ALL" || vm.filters.trickyOnly || vm.filters.search
                 ? `<button class="btn sm" data-act="reset-filters">↺ Reset</button>` : ""}
+            </div>
+            <div class="scope-bar">
+              <span class="row-label" style="margin-right:2px;">In:</span>
+              ${[["all","All"],["options","Choices"],["prompt","Question"],["passage","Passage"],["explanation","Explanation"],["skill","Topic"]].map(([v,l]) =>
+                `<button class="scope-pill ${vm.filters.searchScope === v ? "active" : ""}" data-act="scope" data-val="${v}">${l}</button>`
+              ).join("")}
             </div>
           </div>
 
@@ -2338,6 +2468,7 @@
   const session = {
     filters: {
       section: "ALL", difficulty: "ALL", skill: "ALL", theme: "ALL", format: "ALL", status: "Any", sort: "default", search: "",
+      searchScope: "all", skippedIds: new Set(),
       sources: new Set(), modules: new Set(["M1", "M2"]), excludedThemes: new Set(),
       trickyOnly: false, onePerVariant: prefs.onePerVariant
     },
@@ -2482,6 +2613,8 @@
     session.filters.status = "Any";
     session.filters.sort = "default";
     session.filters.search = "";
+    session.filters.searchScope = "all";
+    session.filters.skippedIds.clear();
     session.filters.trickyOnly = false;
     session.filters.sources = new Set(allSources);
     session.filters.modules = new Set(["M1", "M2"]);
@@ -2696,7 +2829,14 @@
       render();
     },
     onOpenMenu: () => { session.syncMsg = ""; session.cloudMsg = ""; session.dataMsg = ""; renderMenuModal(); },
-    onClearQuickMode: () => { resetAllFilters(); rebuildTabs(false); }
+    onClearQuickMode: () => { resetAllFilters(); rebuildTabs(false); },
+    onSkipCurrentSimilar: () => {
+      const curQ = byId[session.queue[session.queueIdx]];
+      if (!curQ) return;
+      Domain.getSimilarIds(curQ, activeQuestions).forEach(id => session.filters.skippedIds.add(id));
+      rebuildTabs(false);
+    },
+    onResetSkipped: () => { session.filters.skippedIds.clear(); rebuildTabs(false); }
   });
 
   const stripView = createCompactStripView(document.getElementById("compactStrip"), {
@@ -2848,8 +2988,19 @@
       else session.filters.modules.add(m);
       rebuildTabs(false);
     },
-    onSearch: (val) => { session.filters.search = val; rebuildTabs(true); },
-    onJumpNumber: (num) => {
+onSearch: (val) => {
+      session.filters.search = val;
+      if (!val.trim()) session.filters.skippedIds.clear();
+      rebuildTabs(true);
+    },
+    onSetScope: (val) => { session.filters.searchScope = val; rebuildTabs(false); },
+    onSkipSimilar: (qId) => {
+      const target = byId[qId];
+      if (!target) return;
+      Domain.getSimilarIds(target, activeQuestions).forEach(id => session.filters.skippedIds.add(id));
+      rebuildTabs(false);
+    },
+    onResetSkipped: () => { session.filters.skippedIds.clear(); rebuildTabs(false); },    onJumpNumber: (num) => {
       const idx = Math.max(0, Math.min(session.queue.length - 1, num - 1));
       if (session.queue.length) { session.queueIdx = idx; session.pickerOpen = false; session.revealed = false; session.feedback = null; render(); }
     },
@@ -2874,6 +3025,7 @@
     else if (session.filters.status === "Starred") activeModeLabel = "★ Viewing Starred questions only";
     else if (session.filters.status === "Wrong") activeModeLabel = "🔁 Viewing Wrong / Retried questions";
 
+    const scopeLabels = { all: "All", options: "Choices", prompt: "Question", passage: "Passage", explanation: "Explanation", skill: "Topic" };
     chromeView.render({
       setLabel: tab ? tab.label : "No Matching Set",
       topicLabel: curQ ? curQ.domain : "Empty",
@@ -2884,6 +3036,10 @@
       hasCard: !!curQ,
       resolvedTheme,
       activeModeLabel,
+      searchActive: !!(session.filters.search.trim() && !/^\d+$/.test(session.filters.search.trim())),
+      searchQuery: session.filters.search.trim(),
+      searchScopeLabel: scopeLabels[session.filters.searchScope] || "All",
+      skippedCount: session.filters.skippedIds.size,
       syncState: hasCloudConfig() ? session.syncState : "none",
       syncTitle: session.syncTitle
     });
