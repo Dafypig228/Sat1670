@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7EBDA" id="themeMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>SAT Paper Cram — Study &amp; Practice</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --desk: #F7EBDA;
+      --dot: #DFC5A8;
+      --grid: #EBD7C0;
+      --paper: #FFF9F0;
+      --cream: #F6E6D0;
+      --dashed: #E2CEB8;
+      --border: #4A2E1E;
+      --shadow: #4A2E1E;
+      --text: #2A1D16;
+      --muted: #6E5A4C;
+      --gold: #EBC27A;
+      --gold-hover: #F1CA85;
+      --gold-bevel: #D9A45A;
+      --gold-text: #2A1D16;
+      --mint: #C9F2B5;
+      --mint-text: #1B3A14;
+      --coral: #FFD3D3;
+      --coral-text: #5C1A1A;
+      --lilac: #EAE0FF;
+      --lilac-text: #2F2054;
+      --note-bg: #FFF3D8;
+      --drawer-open: #FDEAC3;
+      --backdrop: rgba(42, 29, 22, 0.48);
+      --strip-bg: rgba(255, 249, 240, 0.86);
+      --dock-fade: rgba(247, 235, 218, 0.92);
+      --canvas-bg: #FFFDF8;
+      --ease: cubic-bezier(.22, .8, .3, 1);
+      --sh-tile: 0 2px 0 var(--shadow);
+      --sh-bar: 0 3px 0 var(--shadow);
+      --sh-card: 0 4px 0 var(--shadow);
+    }
+
+    html[data-theme="dark"] {
+      --desk: #161311;
+      --dot: #2E2620;
+      --grid: #251F1A;
+      --paper: #221D19;
+      --cream: #2D2620;
+      --dashed: #44382F;
+      --border: #6B5748;
+      --shadow: #090706;
+      --text: #F5EDE4;
+      --muted: #B4A293;
+      --gold: #D99E44;
+      --gold-hover: #E3AA52;
+      --gold-bevel: #9E6C22;
+      --gold-text: #1D130B;
+      --mint: #24492E;
+      --mint-text: #D7F9DF;
+      --coral: #5B2828;
+      --coral-text: #FFDCDC;
+      --lilac: #3B3058;
+      --lilac-text: #EBE2FF;
+      --note-bg: #31271B;
+      --drawer-open: #362B1D;
+      --backdrop: rgba(8, 6, 5, 0.72);
+      --strip-bg: rgba(34, 29, 25, 0.92);
+      --dock-fade: rgba(22, 19, 17, 0.94);
+      --canvas-bg: #1B1714;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+      color: var(--text); background-color: var(--desk);
+      font-size: 16px; line-height: 1.5;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    body.bg-dots { background-image: radial-gradient(var(--dot) 1.7px, transparent 1.7px); background-size: 28px 28px; }
+    body.bg-grid {
+      background-image: linear-gradient(to right, var(--grid) 1.5px, transparent 1.5px),
+                        linear-gradient(to bottom, var(--grid) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+    body.bg-blank { background-image: none; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Tactile Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 2px solid var(--border); border-radius: 14px; background: var(--paper);
+      font-weight: 500; padding: 8px 14px; min-height: 42px; cursor: pointer;
+      box-shadow: var(--sh-tile); user-select: none; white-space: nowrap;
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease), background-color 130ms var(--ease);
+    }
+    .btn:hover:not(:disabled) { background: var(--cream); }
+    .btn:active:not(:disabled) { transform: translateY(2px) scaleY(0.98); box-shadow: 0 0 0 var(--shadow); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--gold); color: var(--gold-text);
+      box-shadow: inset 0 -3px 0 var(--gold-bevel), var(--sh-bar); font-weight: 600;
+    }
+    .btn.primary:hover:not(:disabled) { background: var(--gold-hover); }
+    .btn.primary:active:not(:disabled) { transform: translateY(2px) scaleY(0.98); box-shadow: inset 0 -1px 0 var(--gold-bevel), 0 0 0 var(--shadow); }
+    .btn.danger { background: var(--coral); color: var(--coral-text); }
+    .btn.sm { min-height: 36px; padding: 5px 11px; font-size: 13.5px; border-radius: 12px; }
+
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--cream); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: var(--sh-tile); flex-shrink: 0; font-size: 16px;
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease), background-color 130ms var(--ease);
+    }
+    .icon-btn:hover { background: var(--paper); }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    .keycap {
+      font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px;
+      border: 1.5px solid var(--border); background: var(--cream); color: var(--muted);
+    }
+    @media (max-width: 720px) { .keycap { display: none; } }
+
+    /* Shell */
+    .desk-shell {
+      max-width: 920px; margin: 0 auto;
+      padding: 12px 14px calc(104px + env(safe-area-inset-bottom));
+    }
+
+    /* Unified Top Header Bar */
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--paper); border: 2px solid var(--border); border-radius: 26px;
+      box-shadow: var(--sh-bar); padding: 6px 8px; margin-bottom: 10px;
+      position: sticky; top: 8px; z-index: 30;
+    }
+
+    .deck-trigger {
+      display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
+      background: var(--cream); border: 2px solid var(--border); border-radius: 20px;
+      padding: 4px 12px 4px 5px; cursor: pointer; text-align: left; min-height: 42px;
+      box-shadow: var(--sh-tile);
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease), background-color 130ms var(--ease);
+    }
+    .deck-trigger:hover { background: var(--paper); }
+    .deck-trigger:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    .brand-dot {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--gold-text);
+      border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 12px; flex-shrink: 0;
+    }
+    .deck-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .deck-sub {
+      font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .deck-main {
+      font-size: 14.5px; font-weight: 600; line-height: 1.25;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .deck-chevron { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 2px solid var(--border); border-radius: 999px; background: var(--cream);
+      padding: 0 12px; min-height: 40px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      box-shadow: var(--sh-tile);
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease);
+    }
+    .mode-pill.active { background: var(--gold); color: var(--gold-text); }
+    .mode-pill:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    .sync-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      margin-right: 4px; vertical-align: middle;
+    }
+    .sync-dot.ok { background: #22c55e; }
+    .sync-dot.busy { background: #eab308; }
+    .sync-dot.off { background: #9ca3af; }
+
+    .active-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--note-bg); border: 2px solid var(--border); border-radius: 14px;
+      padding: 6px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 500;
+    }
+
+    /* Single-Row Scrollable Progress Rail */
+    .strip-wrap {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+      background: var(--strip-bg); border: 2px solid var(--border);
+      border-radius: 18px; padding: 6px 10px; box-shadow: var(--sh-tile);
+    }
+    .strip-scroll {
+      display: flex; align-items: center; gap: 6px; flex: 1;
+      overflow-x: auto; scrollbar-width: none; padding: 2px;
+      scroll-behavior: smooth;
+    }
+    .strip-scroll::-webkit-scrollbar { display: none; }
+
+    .slot-sq {
+      width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--border);
+      background: var(--paper); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; position: relative;
+      flex-shrink: 0; box-shadow: var(--sh-tile);
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease);
+    }
+    .slot-sq:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+    .slot-sq.st-correct { background: var(--mint); color: var(--mint-text); }
+    .slot-sq.st-fixed { background: var(--gold); color: var(--gold-text); }
+    .slot-sq.st-wrong { background: var(--coral); color: var(--coral-text); }
+    .slot-sq.current { outline: 3px solid var(--text); outline-offset: 1px; transform: translateY(-1px); }
+    .slot-sq.tricky-dot::after {
+      content: ""; position: absolute; top: 2px; right: 2px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--text);
+    }
+
+    .strip-stats {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      color: var(--muted); flex-shrink: 0; padding-left: 6px; border-left: 2px dashed var(--dashed);
+      cursor: pointer;
+    }
+
+    /* Main Card */
+    .workspace { max-width: 740px; margin: 0 auto; }
+    .q-card {
+      background: var(--paper); border: 2px solid var(--border); border-radius: 24px;
+      box-shadow: var(--sh-card); padding: 18px 20px 20px; animation: cardLand 190ms var(--ease);
+    }
+    @keyframes cardLand {
+      from { opacity: 0; transform: translateY(-5px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .q-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+      border-radius: 999px; border: 2px solid var(--border); background: var(--cream);
+      font-size: 12.5px; font-weight: 500;
+    }
+    .pill.topic-tilt { background: var(--paper); font-weight: 600; }
+    .pill.diff-Easy { background: var(--mint); color: var(--mint-text); }
+    .pill.diff-Hard { background: var(--coral); color: var(--coral-text); }
+    .pill.tricky { background: var(--gold); color: var(--gold-text); font-weight: 600; }
+    .pill.variant {
+      background: var(--lilac); color: var(--lilac-text);
+      cursor: pointer; box-shadow: var(--sh-tile);
+    }
+    .pill.variant:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    .card-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tool-chip {
+      height: 36px; padding: 0 10px; border-radius: 999px; border: 2px solid var(--border);
+      background: var(--paper); cursor: pointer; font-size: 13px; font-weight: 600;
+      box-shadow: var(--sh-tile); display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tool-chip.on { background: var(--gold); color: var(--gold-text); }
+    .tool-chip:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    .star-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--paper); cursor: pointer; font-size: 17px; box-shadow: var(--sh-tile);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .star-btn.on { background: var(--gold); color: var(--gold-text); }
+    .star-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+
+    /* Progressive Disclosure Details Toggle */
+    .meta-details {
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px dashed var(--dashed);
+    }
+    .meta-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; list-style: none; font-size: 12.5px; color: var(--muted); font-weight: 500;
+    }
+    .meta-summary::-webkit-details-marker { display: none; }
+    .meta-expanded {
+      margin-top: 8px; padding: 8px 10px; border-radius: 12px;
+      background: var(--cream); border: 1.5px dashed var(--border); font-size: 12.5px; color: var(--muted);
+    }
+
+    /* Finger Scratchpad */
+    .scratch-wrap {
+      margin: 10px 0 14px; border: 2px solid var(--border); border-radius: 18px;
+      background: var(--cream); padding: 8px; box-shadow: var(--sh-tile);
+    }
+    .scratch-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .scratch-colors { display: flex; align-items: center; gap: 6px; }
+    .pen-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border);
+      cursor: pointer; padding: 0;
+    }
+    .pen-dot.active { outline: 3px solid var(--text); outline-offset: 1px; }
+    .scratch-canvas {
+      display: block; width: 100%; height: 220px; background: var(--canvas-bg);
+      border: 2px dashed var(--border); border-radius: 12px;
+      touch-action: none; cursor: crosshair;
+    }
+
+    /* Passages & Tables */
+    .rw-box {
+      background: var(--cream); border: 2px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 15.5px; line-height: 1.6;
+    }
+    .rw-paired { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 650px) { .rw-paired { grid-template-columns: 1fr; } }
+    .rw-tag {
+      display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      background: var(--paper); border: 2px solid var(--border); border-radius: 999px;
+      padding: 1px 8px; margin-bottom: 6px;
+    }
+    .rw-poetry { white-space: pre-line; font-style: italic; }
+    .rw-notes ul { margin: 6px 0 0; padding-left: 18px; }
+    .rw-box u, .q-prompt u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .blank-slot { display: inline-block; min-width: 56px; border-bottom: 2px solid var(--border); text-align: center; font-weight: 600; }
+
+    .q-prompt { font-size: 16.5px; line-height: 1.6; margin-bottom: 14px; overflow-wrap: anywhere; }
+
+    .table-scroll { overflow-x: auto; }
+    .q-card table, .cram-card table {
+      width: 100%; border-collapse: collapse; margin: 12px 0;
+      background: var(--paper); border: 2px solid var(--border); font-size: 14px;
+    }
+    .q-card th, .q-card td, .cram-card th, .cram-card td {
+      border: 1.5px solid var(--border); padding: 7px 10px; text-align: center;
+    }
+    .q-card th, .cram-card th { background: var(--cream); font-weight: 600; }
+
+    /* Diagrams */
+    .diagram-wrap { margin: 12px 0; text-align: center; }
+    .diagram-box {
+      display: inline-block; position: relative; max-width: 100%; background: #FFFFFF;
+      border: 2px solid var(--border); border-radius: 16px; padding: 8px;
+      box-shadow: var(--sh-tile); cursor: zoom-in; overflow: hidden;
+    }
+    .diagram-box img { display: block; max-width: 100%; max-height: 240px; margin: 0 auto; }
+    .zoom-chip {
+      position: absolute; bottom: 8px; right: 8px; background: var(--paper); color: var(--text);
+      border: 2px solid var(--border); border-radius: 999px; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; pointer-events: none;
+    }
+
+    html[data-theme="dark"] body.invert-diagrams .diagram-box,
+    html[data-theme="dark"] body.invert-diagrams .opt-img-box {
+      background: #171412;
+    }
+    html[data-theme="dark"] body.invert-diagrams .diagram-box img,
+    html[data-theme="dark"] body.invert-diagrams .opt-img-box img,
+    html[data-theme="dark"] body.invert-diagrams .lightbox-img {
+      filter: invert(0.91) hue-rotate(180deg);
+    }
+
+    /* Options */
+    .opts-stack { display: grid; gap: 10px; }
+    .opts-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 600px) { .opts-2col { grid-template-columns: 1fr; } }
+
+    .opt-row {
+      width: 100%; min-height: 52px; padding: 11px 14px; border-radius: 16px;
+      border: 2px solid var(--border); background: var(--paper); box-shadow: var(--sh-tile);
+      display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+      transition: transform 130ms var(--ease), box-shadow 130ms var(--ease), background-color 130ms var(--ease);
+    }
+    .opt-row:hover { background: var(--cream); }
+    .opt-row:active { transform: translateY(2px) scaleY(0.98); box-shadow: 0 0 0 var(--shadow); }
+    .opt-circle {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--cream); font-weight: 600; font-size: 13px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .opt-img-box {
+      position: relative; display: inline-block; max-width: 185px; background: #FFF;
+      border: 2px solid var(--border); border-radius: 10px; padding: 4px;
+    }
+    .opt-img-box img { display: block; width: 100%; height: auto; }
+    .opt-zoom {
+      position: absolute; top: 4px; right: 4px; background: var(--paper); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 999px; font-size: 11px; padding: 2px 6px; cursor: zoom-in;
+    }
+    .opt-mark { font-weight: 600; font-size: 17px; flex-shrink: 0; }
+
+    .opt-row.is-correct { background: var(--mint); color: var(--mint-text); animation: liftOk 220ms var(--ease); }
+    .opt-row.is-wrong { background: var(--coral); color: var(--coral-text); animation: shakeBad 260ms var(--ease); }
+    .opt-row.is-correct .opt-circle,
+    .opt-row.is-wrong .opt-circle { background: var(--paper); color: var(--text); }
+
+    @keyframes liftOk { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    @keyframes shakeBad {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      60% { transform: translateX(5px); }
+    }
+
+    /* SPR Keypad */
+    .spr-box { background: var(--cream); border: 2px solid var(--border); border-radius: 18px; padding: 14px; }
+    .spr-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .spr-input {
+      flex: 1; min-width: 150px; background: var(--paper); color: var(--text);
+      border: 2px solid var(--border); border-radius: 12px; padding: 9px 12px;
+      font-size: 18px; font-family: ui-monospace, monospace; outline: none;
+    }
+    .spr-input.ok { background: var(--mint); color: var(--mint-text); }
+    .spr-input.bad { background: var(--coral); color: var(--coral-text); }
+    .spr-pad {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px; margin-top: 10px; max-width: 360px;
+    }
+    .spr-pad button {
+      min-height: 44px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--paper); font-weight: 600; font-size: 16px; cursor: pointer;
+      box-shadow: var(--sh-tile);
+    }
+    .spr-pad button:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+    .spr-hint { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+
+    .feedback {
+      margin-top: 14px; padding: 10px 13px; border-radius: 14px; border: 2px solid var(--border);
+      font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .feedback.ok { background: var(--mint); color: var(--mint-text); }
+    .feedback.retry { background: var(--gold); color: var(--gold-text); }
+    .feedback.err { background: var(--coral); color: var(--coral-text); }
+    .feedback.info { background: var(--cream); color: var(--text); }
+
+    /* Personal Note Bar */
+    .note-row {
+      margin-top: 12px; padding-top: 10px; border-top: 2px dashed var(--dashed);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .note-input {
+      flex: 1; border: 2px solid var(--border); border-radius: 12px;
+      background: var(--cream); color: var(--text); padding: 7px 11px;
+      font-size: 14px; min-height: 38px; outline: none;
+    }
+    .note-input:focus { background: var(--paper); }
+
+    /* End-of-Set Summary Card */
+    .summary-card {
+      margin-top: 12px; padding: 14px 16px; border-radius: 18px;
+      border: 2px solid var(--border); background: var(--note-bg);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* Floating Bottom Dock */
+    .bottom-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--dock-fade) 68%, transparent);
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .bottom-capsule {
+      pointer-events: auto; width: 100%; max-width: 560px;
+      background: var(--paper); border: 2px solid var(--border);
+      border-radius: 26px; box-shadow: var(--sh-bar); padding: 6px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .bottom-capsule .btn { flex: 1; min-height: 44px; border-radius: 18px; }
+
+    /* Q&A List View */
+    .list-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+      background: var(--paper); border: 2px solid var(--border); border-radius: 18px;
+      padding: 10px 14px; box-shadow: var(--sh-tile);
+    }
+    .cram-card {
+      background: var(--paper); border: 2px solid var(--border); border-radius: 20px;
+      box-shadow: var(--sh-card); padding: 16px 18px; margin-bottom: 12px;
+    }
+    .cram-drawer {
+      margin-top: 10px; padding: 10px 13px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--drawer-open); font-size: 14.5px; cursor: pointer;
+    }
+    .cram-drawer.closed { background: var(--cream); color: var(--muted); }
+
+    /* Modals / Mobile Bottom Sheets */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: var(--backdrop);
+      z-index: 70; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeBg 150ms var(--ease); }
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      background: var(--paper); border: 2px solid var(--border); border-radius: 24px;
+      box-shadow: var(--sh-card); width: 100%; max-width: 680px; max-height: 88dvh;
+      overflow-y: auto; padding: 18px 20px; animation: modalSettle 190ms var(--ease);
+    }
+    @keyframes modalSettle {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px dashed var(--dashed);
+      position: sticky; top: -18px; background: var(--paper); z-index: 2; padding-top: 4px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+
+    /* Preset Cards inside Study Hub */
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px;
+    }
+    .preset-card {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 10px 11px; border-radius: 16px; border: 2px solid var(--border);
+      background: var(--cream); cursor: pointer; text-align: left; box-shadow: var(--sh-tile);
+      transition: transform 130ms var(--ease), background-color 130ms var(--ease);
+    }
+    .preset-card:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+    .preset-card.active { background: var(--gold); color: var(--gold-text); }
+    .preset-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .preset-sub { font-size: 11.5px; opacity: 0.82; }
+
+    .filter-block {
+      padding: 10px 0; border-bottom: 2px dashed var(--dashed);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .filter-block:last-child { border-bottom: none; }
+    .filter-inline {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row-label {
+      font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted);
+    }
+
+    /* Segmented Controls & Chips */
+    .seg-bar {
+      display: inline-flex; flex-wrap: wrap; background: var(--cream);
+      border: 2px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .seg-bar button {
+      border: 2px solid transparent; background: transparent; border-radius: 999px;
+      padding: 5px 12px; min-height: 32px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .seg-bar button.active {
+      background: var(--paper); border-color: var(--border); font-weight: 600;
+    }
+
+    .chip {
+      border: 2px solid var(--border); border-radius: 999px; padding: 6px 12px; min-height: 34px;
+      font-size: 13px; font-weight: 500; cursor: pointer; background: var(--gold); color: var(--gold-text);
+      box-shadow: var(--sh-tile);
+    }
+    .chip:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+    .chip.off { background: var(--paper); color: var(--muted); text-decoration: line-through; box-shadow: none; }
+
+    /* Collapsible More Filters */
+    .adv-details {
+      margin: 10px 0; border: 2px solid var(--border); border-radius: 16px;
+      background: var(--cream); padding: 8px 12px;
+    }
+    .adv-summary {
+      cursor: pointer; list-style: none; font-weight: 600; font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between; min-height: 30px;
+    }
+    .adv-summary::-webkit-details-marker { display: none; }
+
+    /* Picker Grid Tiles */
+    .picker-group { margin-top: 12px; }
+    .picker-group-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 7px; }
+    .picker-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .picker-tile {
+      min-width: 48px; height: 44px; padding: 0 10px; border-radius: 13px;
+      border: 2px solid var(--border); background: var(--paper); font-weight: 600;
+      cursor: pointer; box-shadow: var(--sh-tile); position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .picker-tile:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+    .picker-tile.st-correct { background: var(--mint); color: var(--mint-text); }
+    .picker-tile.st-fixed { background: var(--gold); color: var(--gold-text); }
+    .picker-tile.st-wrong { background: var(--coral); color: var(--coral-text); }
+    .picker-tile.current { outline: 3px solid var(--text); outline-offset: 1px; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 10px;
+      border-top: 2px dashed var(--dashed); font-size: 12.5px; color: var(--muted);
+    }
+    .leg-dot {
+      width: 12px; height: 12px; border-radius: 4px; border: 2px solid var(--border);
+      display: inline-block; vertical-align: middle; margin-right: 4px;
+    }
+
+    .search-input {
+      flex: 1; min-width: 160px; border: 2px solid var(--border); border-radius: 14px;
+      background: var(--cream); color: var(--text); padding: 8px 12px; min-height: 42px;
+      outline: none; font-size: 16px;
+    }
+    .search-input:focus { background: var(--paper); }
+
+    /* Menu Sheet Tabs */
+    .menu-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--cream); border: 2px solid var(--border); border-radius: 16px;
+      padding: 4px; margin-bottom: 12px;
+    }
+    .menu-tabs button {
+      border: 2px solid transparent; background: transparent; border-radius: 12px;
+      padding: 7px 4px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .menu-tabs button.active {
+      background: var(--paper); border-color: var(--border); box-shadow: var(--sh-tile);
+    }
+
+    .setting-row {
+      padding: 11px 0; border-bottom: 2px dashed var(--dashed);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info { display: flex; flex-direction: column; gap: 2px; }
+    .setting-title { font-weight: 600; font-size: 14.5px; }
+    .setting-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* Formula Grid */
+    .formula-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 580px) { .formula-grid { grid-template-columns: 1fr; } }
+    .formula-box {
+      background: var(--cream); border: 2px solid var(--border); border-radius: 16px;
+      padding: 10px 12px; font-size: 14px;
+    }
+    .formula-box h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+
+    .lightbox-img {
+      display: block; max-width: 100%; max-height: 74dvh; margin: 0 auto;
+      background: #FFF; border: 2px solid var(--border); border-radius: 16px; padding: 8px;
+    }
+    textarea.sync-box {
+      width: 100%; min-height: 82px; border: 2px solid var(--border); border-radius: 14px;
+      background: var(--cream); color: var(--text); padding: 10px;
+      font-family: ui-monospace, monospace; font-size: 13px; margin: 6px 0;
+    }
+    .empty-card {
+      text-align: center; padding: 36px 20px; background: var(--paper);
+      border: 2px dashed var(--border); border-radius: 22px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+
+    /* Mobile Optimization (< 640px) */
+    @media (max-width: 640px) {
+      .desk-shell { padding: 8px 10px calc(94px + env(safe-area-inset-bottom)); }
+      .top-bar { top: 6px; border-radius: 22px; padding: 5px 6px; }
+      .deck-trigger { padding: 4px 9px 4px 4px; }
+      .deck-main { font-size: 13.5px; }
+      .mode-pill { padding: 0 10px; font-size: 13px; }
+      .mode-label-full { display: none; }
+      .q-card { padding: 15px 15px 17px; border-radius: 20px; }
+      .q-prompt { font-size: 16px; }
+      .spr-pad { max-width: 100%; }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .note-input { font-size: 16px; }
+
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-card {
+        border-radius: 24px 24px 0 0; max-height: 90dvh; border-bottom: none;
+        padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      }
+      .modal-head { top: -16px; }
+    }
+    @media (min-width: 641px) {
+      .mode-label-short { display: none; }
+    }
+
+    @media print {
+      body { background: #FFF !important; color: #000 !important; }
+      .top-bar, .strip-wrap, .bottom-wrap, .active-banner, .list-head button { display: none !important; }
+      .cram-card { box-shadow: none !important; break-inside: avoid; border: 1.5px solid #333; }
+      .desk-shell { padding: 0; max-width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dots">
+  <div class="desk-shell">
+    <header class="top-bar" id="topBar"></header>
+    <div id="activeBanner"></div>
+    <nav class="strip-wrap" id="compactStrip"></nav>
+    <main class="workspace" id="workspaceCenter"></main>
+  </div>
+
+  <footer class="bottom-wrap" id="bottomWrap">
+    <div class="bottom-capsule" id="bottomCapsule"></div>
+  </footer>
+
+  <div class="modal-backdrop" id="pickerModal"></div>
+  <div class="modal-backdrop" id="menuModal"></div>
+  <div class="modal-backdrop" id="zoomModal"></div>
+  <div class="modal-backdrop" id="variantModal"></div>
+  <div class="modal-backdrop" id="mockModal"></div>
+  <div class="modal-backdrop" id="formulaModal"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // LAYER 1: DOMAIN (Filtering, grouping, SPR rules — loaded from questions.json)
+  // =========================================================================
+  const SAMPLE_QUESTIONS = [];
+
+  const CHUNK_SIZE = Infinity; // show ALL questions in one list
+
+  const Domain = {
+    normalizeBank(raw) {
+      const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : null);
+      if (!arr || !arr.length) throw new Error("Expected a non-empty array of questions or { questions: [...] }");
+      return arr.map((q, idx) => {
+        if (!q || typeof q.prompt !== "string") throw new Error(`Question #${idx + 1} missing prompt`);
+        return {
+          id: q.id || `q_imp_${idx + 1}`,
+          section: q.section === "RW" ? "RW" : "Math",
+          module: q.module === "M1" ? "M1" : "M2",
+          domain: q.domain || (q.section === "RW" ? "Reading & Writing" : "Math"),
+          skill: q.skill || "General",
+          difficulty: ["Easy", "Medium", "Hard"].includes(q.difficulty) ? q.difficulty : "Medium",
+          type: q.type === "SPR" ? "SPR" : "MCQ",
+          isTricky: !!(q.isTricky || q.isMustCheck),
+          trickyReason: q.trickyReason || q.checkReason || null,
+          overlapCount: Number(q.overlapCount) || (Array.isArray(q.sources) ? q.sources.length : 1),
+          sources: Array.isArray(q.sources) && q.sources.length ? q.sources : ["Imported.json"],
+          variantGroupId: q.variantGroupId || null,
+          passage: q.passage || null,
+          prompt: q.prompt,
+          images: Array.isArray(q.images) ? q.images : [],
+          shuffleOptions: q.shuffleOptions !== false,
+          options: Array.isArray(q.options) ? q.options : null,
+          correctOptionId: q.correctOptionId || null,
+          sprAccepted: q.sprAccepted || null,
+          explanation: q.explanation || null
+        };
+      });
+    },
+
+    filterQuestions(questions, f, progressStates, starredMap) {
+      const qStr = (f.search || "").trim().toLowerCase();
+      const seenVariants = new Set();
+
+      const out = questions.filter(q => {
+        if (f.section !== "ALL" && q.section !== f.section) return false;
+        if (f.trickyOnly && !q.isTricky) return false;
+        if (f.difficulty !== "ALL" && q.difficulty !== f.difficulty) return false;
+        if (f.theme && f.theme !== "ALL" && q.domain !== f.theme) return false;
+        if (f.skill && f.skill !== "ALL" && q.skill !== f.skill) return false;
+        if (f.format === "MCQ" && q.type !== "MCQ") return false;
+        if (f.format === "SPR" && q.type !== "SPR") return false;
+        if (f.format === "DIAGRAM" && !(q.images?.length || q.options?.some(o => o.image))) return false;
+        if (!f.modules.has(q.module)) return false;
+        if (f.excludedThemes.has(q.domain)) return false;
+        if (!q.sources.some(s => f.sources.has(s))) return false;
+
+        const st = progressStates[q.id];
+        if (f.status === "Unseen" && st) return false;
+        if (f.status === "Wrong" && st !== "wrong" && st !== "fixed") return false;
+        if (f.status === "Starred" && !starredMap[q.id]) return false;
+        if (f.status === "Review" && st !== "wrong" && st !== "fixed" && !starredMap[q.id]) return false;
+
+        if (qStr && !/^\d+$/.test(qStr)) {
+          const hay = `${q.prompt} ${q.domain} ${q.skill} ${q.sources.join(" ")} ${q.trickyReason || ""} ${q.passage ? JSON.stringify(q.passage) : ""}`.toLowerCase();
+          if (!hay.includes(qStr)) return false;
+        }
+        if (f.onePerVariant && q.variantGroupId) {
+          if (seenVariants.has(q.variantGroupId)) return false;
+          seenVariants.add(q.variantGroupId);
+        }
+        return true;
+      });
+
+      if (f.sort === "overlap") {
+        out.sort((a, b) => b.overlapCount - a.overlapCount);
+      } else if (f.sort === "shuffle") {
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+      }
+      return out;
+    },
+
+    chunkIds(baseId, label, ids) {
+      if (ids.length <= CHUNK_SIZE) return [{ id: `${baseId}_1`, label, ids }];
+      const parts = Math.ceil(ids.length / CHUNK_SIZE);
+      return Array.from({ length: parts }, (_, i) => ({
+        id: `${baseId}_${i + 1}`,
+        label: `${label} (${i + 1}/${parts})`,
+        ids: ids.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
+      }));
+    },
+
+    buildTabs(filtered, groupMode, activeSources, allSources, mockDeck, trickyOnly) {
+      if (mockDeck && groupMode === "mock") {
+        return Domain.chunkIds("mock", mockDeck.title, mockDeck.ids);
+      }
+      if (groupMode === "allMixed") {
+        const ids = filtered.map(q => q.id);
+        return Domain.chunkIds("mixed", trickyOnly ? "Tricky & New" : "All Mixed", ids);
+      }
+      if (groupMode === "byTopic") {
+        const map = new Map();
+        filtered.forEach(q => {
+          if (!map.has(q.domain)) map.set(q.domain, []);
+          map.get(q.domain).push(q.id);
+        });
+        const tabs = [];
+        for (const [dom, ids] of map.entries()) tabs.push(...Domain.chunkIds("top_" + dom, dom, ids));
+        return tabs;
+      }
+      if (groupMode === "bySkill") {
+        const map = new Map();
+        filtered.forEach(q => {
+          const k = `${q.section === "RW" ? "R&W" : "Math"} · ${q.skill}`;
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push(q.id);
+        });
+        const tabs = [];
+        [...map.keys()].sort().forEach(k => tabs.push(...Domain.chunkIds("skill_" + k, k, map.get(k))));
+        return tabs;
+      }
+      if (groupMode === "byFile") {
+        const tabs = [];
+        allSources.forEach(src => {
+          if (!activeSources.has(src)) return;
+          const ids = filtered.filter(q => q.sources.includes(src)).map(q => q.id);
+          if (ids.length) tabs.push(...Domain.chunkIds("file_" + src, src.replace(/\.(pdf|json)$/i, ""), ids));
+        });
+        return tabs;
+      }
+      if (groupMode === "byOverlap") {
+        const buckets = [
+          ["4+", "4+ Sources", n => n >= 4],
+          ["3", "3 Sources", n => n === 3],
+          ["2", "2 Sources", n => n === 2],
+          ["1", "1 Source", n => n === 1]
+        ];
+        const tabs = [];
+        buckets.forEach(([k, lbl, fn]) => {
+          const ids = filtered.filter(q => fn(q.overlapCount)).map(q => q.id);
+          if (ids.length) tabs.push(...Domain.chunkIds("ov_" + k, lbl, ids));
+        });
+        return tabs;
+      }
+      return [];
+    },
+
+    pickMockIds(questions, targetSection, strategy, progressStates) {
+      const pool = questions.filter(q => targetSection === "Both" ? true : q.section === targetSection);
+      if (strategy === "hard") {
+        pool.sort((a, b) => (b.difficulty === "Hard" ? 1 : 0) - (a.difficulty === "Hard" ? 1 : 0) || (b.isTricky ? 1 : 0) - (a.isTricky ? 1 : 0));
+      } else if (strategy === "unseen") {
+        const rank = id => !progressStates[id] ? 0 : (progressStates[id] === "wrong" ? 1 : 2);
+        pool.sort((a, b) => rank(a.id) - rank(b.id));
+      } else {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+      const limit = targetSection === "RW" ? 27 : (targetSection === "Math" ? 22 : 49);
+      return pool.slice(0, limit).map(q => q.id);
+    },
+
+    shuffleOptions(options, allowShuffle) {
+      if (!options) return [];
+      const copy = options.slice();
+      if (allowShuffle !== false) {
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+      }
+      return copy;
+    },
+
+    validateSPR(raw, spr) {
+      const s = String(raw || "").trim();
+      if (!s) return { ok: false, syntax: true, msg: "Enter an answer first." };
+      if (/[$,%\s]/.test(s)) return { ok: false, syntax: true, msg: "No $, %, commas, spaces, or mixed numbers (use 7/2 instead of 3 1/2)." };
+      const isNeg = s.startsWith("-");
+      const maxLen = isNeg ? 6 : 5;
+      if (s.length > maxLen) return { ok: false, syntax: true, msg: `Max ${maxLen} characters (${isNeg ? "including -" : "positive"}).` };
+
+      let val = NaN;
+      if (/^-?\d+\/\d+$/.test(s)) {
+        const [n, d] = s.split("/").map(Number);
+        if (d === 0) return { ok: false, syntax: true, msg: "Denominator cannot be 0." };
+        val = n / d;
+      } else if (/^-?(\d+(\.\d+)?|\.\d+)$/.test(s)) {
+        val = Number(s);
+      } else {
+        return { ok: false, syntax: true, msg: "Use only digits, '.', '/', and leading '-'." };
+      }
+
+      if (spr && Array.isArray(spr.values)) {
+        for (const target of spr.values) {
+          if (Math.abs(val - target) < 1e-9) return { ok: true, syntax: false, msg: `Correct! (${spr.display})` };
+        }
+      }
+      if (spr && spr.rational && s.includes(".")) {
+        const target = spr.rational[0] / spr.rational[1];
+        const dec = s.split(".")[1];
+        const req = /^-?0\./.test(s) ? 3 : 4;
+        if (dec.length < req) return { ok: false, syntax: true, msg: "Non-terminating decimal must fill all spaces (e.g. .6666, .6667, or 0.666)." };
+        const f = Math.pow(10, dec.length);
+        const trunc = (target >= 0 ? Math.floor(target * f) : Math.ceil(target * f)) / f;
+        const round = Math.round(target * f) / f;
+        if (Math.abs(val - trunc) < 1e-9 || Math.abs(val - round) < 1e-9) {
+          return { ok: true, syntax: false, msg: "Correct! (SAT decimal precision accepted)" };
+        }
+      }
+      return { ok: false, syntax: false, msg: `Incorrect. Expected: ${spr ? spr.display : "N/A"}` };
+    },
+
+    countAdvancedFilters(f, groupMode, allSourcesLen) {
+      let n = 0;
+      if (f.status !== "Any") n++;
+      if (f.format !== "ALL") n++;
+      if (f.sort !== "default") n++;
+      if (groupMode !== "allMixed") n++;
+      if (f.onePerVariant) n++;
+      if (f.modules.size < 2) n++;
+      if (f.sources.size < allSourcesLen) n++;
+      if (f.excludedThemes.size > 0) n++;
+      return n;
+    }
+  };
+
+  // =========================================================================
+  // LAYER 2: CORE INFRASTRUCTURE (IndexedDB Bank, Sync, Cloud, KaTeX)
+  // =========================================================================
+  const PREFS_KEY = "sat_paper_prefs_v2";
+  const PROG_KEY = "sat_paper_prog_v2";
+  const LEGACY_PREFS_KEY = "sat_paper_prefs_v1";
+  const LEGACY_PROG_KEY = "sat_paper_prog_v1";
+
+  const DB = {
+    open() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open("sat_cram_db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async get(key) {
+      try {
+        const db = await DB.open();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction("kv", "readonly");
+          const rq = tx.objectStore("kv").get(key);
+          rq.onsuccess = () => res(rq.result);
+          rq.onerror = () => rej(rq.error);
+        });
+      } catch { return null; }
+    },
+    async set(key, val) {
+      try {
+        const db = await DB.open();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction("kv", "readwrite");
+          const rq = tx.objectStore("kv").put(val, key);
+          rq.onsuccess = () => res();
+          rq.onerror = () => rej(rq.error);
+        });
+      } catch {}
+    },
+    async del(key) {
+      try {
+        const db = await DB.open();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction("kv", "readwrite");
+          const rq = tx.objectStore("kv").delete(key);
+          rq.onsuccess = () => res();
+          rq.onerror = () => rej(rq.error);
+        });
+      } catch {}
+    }
+  };
+
+  function toBase64Url(uint8) {
+    let bin = "";
+    for (let i = 0; i < uint8.length; i++) bin += String.fromCharCode(uint8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromBase64Url(str) {
+    const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+    const bin = atob(pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  const Core = {
+    loadPrefs() {
+      const def = {
+        theme: "auto",
+        invertDiagrams: true,
+        autoNext: false,
+        autoRequeue: true,
+        onePerVariant: false,
+        bgMode: "dots",
+        cloudUrl: "",
+        cloudAnonKey: "",
+        syncKey: ""
+      };
+      try {
+        const cur = JSON.parse(localStorage.getItem(PREFS_KEY));
+        if (cur) return { ...def, ...cur };
+        const leg = JSON.parse(localStorage.getItem(LEGACY_PREFS_KEY));
+        return leg ? { ...def, ...leg } : def;
+      } catch { return def; }
+    },
+    savePrefs(prefs) {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    },
+    emptyProgress() {
+      return { states: {}, stateTs: {}, starred: {}, starTs: {}, notes: {}, noteTs: {}, missedInRun: {} };
+    },
+    loadProgress() {
+      const def = Core.emptyProgress();
+      try {
+        const cur = JSON.parse(localStorage.getItem(PROG_KEY));
+        if (cur) return { ...def, ...cur };
+        const leg = JSON.parse(localStorage.getItem(LEGACY_PROG_KEY));
+        return leg ? { ...def, ...leg } : def;
+      } catch { return def; }
+    },
+    saveProgress(prog) {
+      try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch {}
+    },
+
+    // Timestamp-based Last-Write-Wins merge so newer answers on PC or phone are never overwritten
+    mergeProgress(local, inc) {
+      const out = {
+        states: { ...local.states },
+        stateTs: { ...local.stateTs },
+        starred: { ...local.starred },
+        starTs: { ...local.starTs },
+        notes: { ...local.notes },
+        noteTs: { ...local.noteTs },
+        missedInRun: { ...local.missedInRun, ...(inc.missedInRun || {}) }
+      };
+      const fallbackTs = inc.ts || 0;
+
+      for (const [id, st] of Object.entries(inc.states || {})) {
+        const tInc = (inc.stateTs && inc.stateTs[id]) || fallbackTs;
+        const tLoc = out.stateTs[id] || 0;
+        if (tInc >= tLoc) { out.states[id] = st; out.stateTs[id] = tInc; }
+      }
+      for (const [id, v] of Object.entries(inc.starred || {})) {
+        const tInc = (inc.starTs && inc.starTs[id]) || fallbackTs;
+        const tLoc = out.starTs[id] || 0;
+        if (tInc >= tLoc) { out.starred[id] = !!v; out.starTs[id] = tInc; }
+      }
+      for (const [id, txt] of Object.entries(inc.notes || {})) {
+        const tInc = (inc.noteTs && inc.noteTs[id]) || fallbackTs;
+        const tLoc = out.noteTs[id] || 0;
+        if (tInc >= tLoc) { out.notes[id] = txt; out.noteTs[id] = tInc; }
+      }
+      return out;
+    },
+
+    async encodeSync(prog) {
+      const payload = JSON.stringify({ v: 2, ...prog, ts: Date.now() });
+      if (typeof CompressionStream === "function") {
+        try {
+          const cs = new CompressionStream("gzip");
+          const writer = cs.writable.getWriter();
+          writer.write(new TextEncoder().encode(payload));
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return "SAT2:" + toBase64Url(new Uint8Array(buf));
+        } catch {}
+      }
+      return btoa(unescape(encodeURIComponent(payload)));
+    },
+
+    async decodeSync(code) {
+      const trimmed = code.trim();
+      let p;
+      if (trimmed.startsWith("SAT2:") && typeof DecompressionStream === "function") {
+        const bytes = fromBase64Url(trimmed.slice(5));
+        const ds = new DecompressionStream("gzip");
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const txt = await new Response(ds.readable).text();
+        p = JSON.parse(txt);
+      } else {
+        p = JSON.parse(decodeURIComponent(escape(atob(trimmed))));
+      }
+      if (!p || typeof p.states !== "object") throw new Error("Invalid code");
+      return {
+        states: p.states || {},
+        stateTs: p.stateTs || {},
+        starred: p.starred || {},
+        starTs: p.starTs || {},
+        notes: p.notes || {},
+        noteTs: p.noteTs || {},
+        missedInRun: p.missedInRun || {},
+        ts: p.ts || 0
+      };
+    },
+
+    async cloudPull(prefs) {
+      const base = prefs.cloudUrl.replace(/\/+$/, "");
+      const url = `${base}/rest/v1/sat_sync?sync_key=eq.${encodeURIComponent(prefs.syncKey)}&select=payload,updated_at`;
+      const res = await fetch(url, {
+        headers: { apikey: prefs.cloudAnonKey, Authorization: `Bearer ${prefs.cloudAnonKey}` }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      return rows.length ? rows[0].payload : null;
+    },
+
+    async cloudPush(prefs, prog) {
+      const base = prefs.cloudUrl.replace(/\/+$/, "");
+      const url = `${base}/rest/v1/sat_sync?on_conflict=sync_key`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: prefs.cloudAnonKey,
+          Authorization: `Bearer ${prefs.cloudAnonKey}`,
+          Prefer: "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({
+          sync_key: prefs.syncKey,
+          payload: { ...prog, ts: Date.now() },
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    },
+
+    resolveTheme(themePref) {
+      if (themePref === "dark" || themePref === "light") return themePref;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    },
+    applyAppearance(prefs) {
+      const resolved = Core.resolveTheme(prefs.theme);
+      document.documentElement.dataset.theme = resolved;
+      const meta = document.getElementById("themeMeta");
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#161311" : "#F7EBDA");
+      document.body.className = `bg-${prefs.bgMode}${prefs.invertDiagrams ? " invert-diagrams" : ""}`;
+      return resolved;
+    },
+    esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    },
+    renderMath(el) {
+      if (!el || typeof window.renderMathInElement !== "function") return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+          throwOnError: false
+        });
+      } catch {}
+    }
+  };
+
+  // =========================================================================
+  // LAYER 3: UI VIEW CONTROLLERS
+  // =========================================================================
+  function createChromeView(refs, cb) {
+    refs.topBar.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "picker") cb.onOpenPicker();
+      else if (act === "list") cb.onToggleList();
+      else if (act === "theme") cb.onToggleTheme();
+      else if (act === "menu") cb.onOpenMenu();
+    });
+
+    refs.banner.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "clear-mode") cb.onClearQuickMode();
+    });
+
+    refs.bottomCapsule.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "back") cb.onMove(-1);
+      else if (act === "show") cb.onShowAnswer();
+      else if (act === "next") cb.onMove(1);
+    });
+
+    // Mobile swipe navigation on the bottom dock as well
+    let dockX = 0, dockY = 0;
+    refs.bottomCapsule.addEventListener("touchstart", (e) => {
+      dockX = e.changedTouches[0].clientX;
+      dockY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    refs.bottomCapsule.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - dockX;
+      const dy = e.changedTouches[0].clientY - dockY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        cb.onMove(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    return {
+      render(vm) {
+        const themeIcon = vm.resolvedTheme === "dark" ? "☀️" : "🌙";
+        const themeTitle = vm.resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+        const syncBadge = vm.syncState === "none" ? "" : `<span class="sync-dot ${vm.syncState}" title="${Core.esc(vm.syncTitle)}"></span>`;
+
+        refs.topBar.innerHTML = `
+          <button class="deck-trigger" data-act="picker" title="Choose Topic, Deck or Filters">
+            <span class="brand-dot">SAT</span>
+            <span class="deck-meta">
+              <span class="deck-sub">${syncBadge}${Core.esc(vm.setLabel)}</span>
+              <span class="deck-main tabular">${Core.esc(vm.topicLabel)} · ${vm.posLabel}</span>
+            </span>
+            <span class="deck-chevron">▾</span>
+          </button>
+          <div class="top-actions">
+            <button class="mode-pill ${vm.listMode ? "active" : ""}" data-act="list" title="Toggle Q&A List view">
+              📄 <span class="mode-label-full">${vm.listMode ? "Practice" : "Q&A List"}</span><span class="mode-label-short">${vm.listMode ? "Cards" : "List"}</span>
+            </button>
+            <button class="icon-btn" data-act="theme" title="${themeTitle}" aria-label="${themeTitle}">${themeIcon}</button>
+            <button class="icon-btn" data-act="menu" title="Tools, Settings, Data & Sync" aria-label="Menu">☰</button>
+          </div>
+        `;
+
+        if (vm.activeModeLabel) {
+          refs.banner.innerHTML = `<div class="active-banner">
+            <span>${Core.esc(vm.activeModeLabel)}</span>
+            <button class="btn sm" data-act="clear-mode">✕ Exit Mode</button>
+          </div>`;
+        } else {
+          refs.banner.innerHTML = "";
+        }
+
+        refs.bottomWrap.style.display = vm.listMode || !vm.hasCard ? "none" : "flex";
+        refs.bottomCapsule.innerHTML = `
+          <button class="btn" data-act="back" ${vm.canPrev ? "" : "disabled"}>← Back <span class="keycap">←</span></button>
+          <button class="btn" data-act="show">👁 Show <span class="keycap">S</span></button>
+          <button class="btn primary" data-act="next" ${vm.canNext ? "" : "disabled"}>Next → <span class="keycap">→</span></button>
+        `;
+      }
+    };
+  }
+
+  function createCompactStripView(el, cb) {
+    el.addEventListener("click", (e) => {
+      const qId = e.target.closest("[data-qid]")?.dataset.qid;
+      if (qId) { cb.onJump(qId); return; }
+      if (e.target.closest("[data-act='summary']")) cb.onToggleSummary();
+    });
+
+    return {
+      render(items, currentId, progressStates) {
+        if (!items.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+        el.style.display = "flex";
+        let okCount = 0, badCount = 0;
+        items.forEach(q => {
+          const s = progressStates[q.id];
+          if (s === "correct" || s === "fixed") okCount++;
+          else if (s === "wrong") badCount++;
+        });
+
+        el.innerHTML = `
+          <div class="strip-scroll">
+            ${items.map((q, i) => {
+              const st = progressStates[q.id] ? `st-${progressStates[q.id]}` : "";
+              const cur = q.id === currentId ? "current" : "";
+              const dot = q.isTricky ? "tricky-dot" : "";
+              return `<button class="slot-sq tabular ${st} ${cur} ${dot}" data-qid="${q.id}" title="#${i + 1}: ${Core.esc(q.domain)}">${i + 1}</button>`;
+            }).join("")}
+          </div>
+          <div class="strip-stats tabular" data-act="summary" title="Tap for set summary">
+            <span>✓${okCount}</span>
+            ${badCount ? `<span>✕${badCount}</span>` : ""}
+          </div>
+        `;
+
+        const activeBtn = el.querySelector(".slot-sq.current");
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+          activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      }
+    };
+  }
+
+  function renderPassageHTML(p) {
+    if (!p) return "";
+    if (p.format === "paired") {
+      return `<div class="rw-paired">
+        <div class="rw-box" style="margin:0"><span class="rw-tag">Text 1</span><div>${p.text1}</div></div>
+        <div class="rw-box" style="margin:0"><span class="rw-tag">Text 2</span><div>${p.text2}</div></div>
+      </div>`;
+    }
+    const cls = p.format === "poetry" ? "rw-poetry" : (p.format === "notes" ? "rw-notes" : "");
+    return `<div class="rw-box ${cls}">${p.text}</div>`;
+  }
+
+  function createQuestionCardView(el, cb) {
+    let penColor = "ink"; // ink | blue | red | eraser
+    let strokes = [];
+    let drawing = false;
+    let curStroke = null;
+
+    function getInkHex() {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (penColor === "eraser") return dark ? "#1B1714" : "#FFFDF8";
+      if (penColor === "blue") return dark ? "#60A5FA" : "#1D4ED8";
+      if (penColor === "red") return dark ? "#F87171" : "#DC2626";
+      return dark ? "#F5EDE4" : "#2A1D16";
+    }
+
+    function redrawCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 300;
+      const h = canvas.clientHeight || 220;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const st of strokes) {
+        if (!st.pts.length) continue;
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.beginPath();
+        ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+        for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0], st.pts[i][1]);
+        ctx.stroke();
+      }
+    }
+
+    function pointerPos(canvas, e) {
+      const r = canvas.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    }
+
+    el.addEventListener("pointerdown", (e) => {
+      const canvas = e.target.closest("#scratchCanvas");
+      if (!canvas) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      curStroke = {
+        color: getInkHex(),
+        width: penColor === "eraser" ? 16 : 2.6,
+        pts: [pointerPos(canvas, e)]
+      };
+      strokes.push(curStroke);
+      redrawCanvas(canvas);
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if (!drawing || !curStroke) return;
+      const canvas = el.querySelector("#scratchCanvas");
+      if (!canvas) return;
+      curStroke.pts.push(pointerPos(canvas, e));
+      redrawCanvas(canvas);
+    });
+
+    const endStroke = () => {
+      if (!drawing) return;
+      drawing = false;
+      curStroke = null;
+      cb.onSaveStrokes(strokes);
+    };
+    el.addEventListener("pointerup", endStroke);
+    el.addEventListener("pointercancel", endStroke);
+
+    // Horizontal swipe navigation on question card (only when not drawing or scrolling tables)
+    let touchX = 0, touchY = 0, touchBlocked = false;
+    el.addEventListener("touchstart", (e) => {
+      const t = e.target;
+      touchBlocked = !!(t.closest("#scratchCanvas") || t.closest("table") || t.closest("input") || t.closest("textarea"));
+      touchX = e.changedTouches[0].clientX;
+      touchY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (touchBlocked) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy) * 1.9) {
+        cb.onSwipeMove(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    el.addEventListener("click", (e) => {
+      const zoomSrc = e.target.closest("[data-zoom]")?.dataset.zoom;
+      if (zoomSrc) { e.stopPropagation(); cb.onZoom(zoomSrc); return; }
+
+      const optId = e.target.closest("[data-opt-id]")?.dataset.optId;
+      if (optId) { cb.onSelectOption(optId); return; }
+
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "star") cb.onToggleStar();
+      else if (act === "open-picker") cb.onOpenPicker();
+      else if (act === "open-data") cb.onOpenData();
+      else if (act === "formulas") cb.onOpenFormulas();
+      else if (act === "toggle-sketch") cb.onToggleSketch();
+      else if (act === "pen-col") {
+        penColor = e.target.closest("[data-col]").dataset.col;
+        el.querySelectorAll("[data-act='pen-col']").forEach(b => b.classList.toggle("active", b.dataset.col === penColor));
+      }
+      else if (act === "sketch-undo") {
+        strokes.pop(); cb.onSaveStrokes(strokes); redrawCanvas(el.querySelector("#scratchCanvas"));
+      }
+      else if (act === "sketch-clear") {
+        strokes = []; cb.onSaveStrokes(strokes); redrawCanvas(el.querySelector("#scratchCanvas"));
+      }
+      else if (act === "drill-errors") cb.onDrillErrors();
+      else if (act === "variants") cb.onOpenVariants(e.target.closest("[data-vg]").dataset.vg);
+      else if (act === "spr-submit") {
+        const inp = el.querySelector("#sprField");
+        cb.onSubmitSpr(inp ? inp.value : "");
+      } else if (act === "spr-key") {
+        const inp = el.querySelector("#sprField");
+        const k = e.target.closest("[data-key]").dataset.key;
+        if (!inp) return;
+        if (k === "C") inp.value = "";
+        else if (k === "⌫") inp.value = inp.value.slice(0, -1);
+        else if (k === "-") inp.value = inp.value.startsWith("-") ? inp.value.slice(1) : "-" + inp.value;
+        else inp.value += k;
+        inp.focus();
+      }
+    });
+
+    el.addEventListener("keydown", (e) => {
+      if (e.target.id === "sprField" && e.key === "Enter") {
+        e.preventDefault();
+        cb.onSubmitSpr(e.target.value);
+      } else if (e.target.id === "noteField" && e.key === "Enter") {
+        e.preventDefault();
+        e.target.blur();
+      }
+    });
+
+    el.addEventListener("change", (e) => {
+      if (e.target.id === "noteField") cb.onSaveNote(e.target.value);
+    });
+
+    return {
+      render(q, vm) {
+        if (!q) {
+          el.innerHTML = vm.totalCount === 0
+            ? `<div class="empty-card">
+                <div>No questions loaded yet.</div>
+                <div style="font-size:13px;">If you opened <code>index.html</code> directly from disk (<code>file://</code>), import <code>questions.json</code> in <strong>☰ Menu → 📦 Data</strong> or open via GitHub Pages / local server.</div>
+                <button class="btn primary" data-act="open-data">📦 Import questions.json</button>
+              </div>`
+            : `<div class="empty-card">
+                <div>No questions match your current filters.</div>
+                <button class="btn primary" data-act="open-picker">Open Study Decks &amp; Filters</button>
+              </div>`;
+          return;
+        }
+        strokes = (vm.strokes || []).slice();
+
+        const letters = ["A", "B", "C", "D"];
+        const hasImgOpts = vm.options.some(o => o.image);
+
+        let answerHtml = "";
+        if (q.type === "MCQ") {
+          answerHtml = `<div class="opts-stack ${hasImgOpts ? "opts-2col" : ""}">
+            ${vm.options.map((opt, i) => {
+              let cls = "", mark = "";
+              if (vm.revealed) {
+                if (opt.id === q.correctOptionId) { cls = "is-correct"; mark = "✓"; }
+                else if (vm.feedback?.selectedId === opt.id) { cls = "is-wrong"; mark = "✕"; }
+              }
+              return `<button class="opt-row ${cls}" data-opt-id="${opt.id}">
+                <span class="opt-circle">${letters[i]}</span>
+                <span class="opt-body">
+                  ${opt.text ? `<span>${opt.text}</span>` : ""}
+                  ${opt.image ? `<span class="opt-img-box"><img loading="lazy" src="${opt.image}" alt="Option ${letters[i]}"/><span class="opt-zoom" data-zoom="${opt.image}">🔍</span></span>` : ""}
+                </span>
+                <span class="keycap">${i + 1}</span>
+                ${mark ? `<span class="opt-mark">${mark}</span>` : ""}
+              </button>`;
+            }).join("")}
+          </div>`;
+        } else {
+          const inpCls = vm.feedback ? (vm.feedback.ok ? "ok" : (vm.feedback.type === "info" ? "" : "bad")) : "";
+          answerHtml = `<div class="spr-box">
+            <div class="spr-row">
+              <input id="sprField" class="spr-input ${inpCls}" type="text" inputmode="decimal" placeholder="e.g. 3/4 or .75" value="${Core.esc(vm.feedback?.sprVal || "")}" />
+              <button class="btn primary" data-act="spr-submit">Check</button>
+            </div>
+            <div class="spr-pad">
+              ${["7","8","9","/","⌫","4","5","6","-","C","1","2","3","0","."].map(k =>
+                `<button type="button" data-act="spr-key" data-key="${k}">${k}</button>`
+              ).join("")}
+            </div>
+            <div class="spr-hint">
+              Max 5 chars positive / 6 negative. No $, %, commas, or mixed numbers.
+              ${vm.revealed ? `<div style="margin-top:6px;"><strong>Accepted:</strong> ${Core.esc(q.sprAccepted.display)}</div>` : ""}
+            </div>
+          </div>`;
+        }
+
+        const summaryLeft = [
+          Core.esc(q.skill),
+          q.isTricky ? `⚡ ${Core.esc(q.trickyReason || "Tricky")}` : null,
+          `${q.overlapCount} Source${q.overlapCount > 1 ? "s" : ""}`
+        ].filter(Boolean).join(" · ");
+
+        const scratchHtml = vm.sketchOpen ? `
+          <div class="scratch-wrap">
+            <div class="scratch-bar">
+              <div class="scratch-colors">
+                <button type="button" class="pen-dot ${penColor === "ink" ? "active" : ""}" style="background:var(--text);" data-act="pen-col" data-col="ink" title="Default Pen"></button>
+                <button type="button" class="pen-dot ${penColor === "blue" ? "active" : ""}" style="background:#2563EB;" data-act="pen-col" data-col="blue" title="Blue Pen"></button>
+                <button type="button" class="pen-dot ${penColor === "red" ? "active" : ""}" style="background:#DC2626;" data-act="pen-col" data-col="red" title="Red Pen"></button>
+                <button type="button" class="btn sm ${penColor === "eraser" ? "primary" : ""}" data-act="pen-col" data-col="eraser">Eraser</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn sm" data-act="sketch-undo">↶ Undo</button>
+                <button type="button" class="btn sm" data-act="sketch-clear">Clear</button>
+                <button type="button" class="btn sm" data-act="toggle-sketch">Hide</button>
+              </div>
+            </div>
+            <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+          </div>
+        ` : "";
+
+        const endSummaryHtml = vm.showEndSummary ? `
+          <div class="summary-card">
+            <div>
+              <strong>🏁 Set Summary:</strong>
+              <span class="tabular">✓ ${vm.setStats.ok} First-Try · ★ ${vm.setStats.fixed} Fixed · ✕ ${vm.setStats.wrong} Missed</span>
+            </div>
+            ${(vm.setStats.wrong + vm.setStats.fixed) > 0
+              ? `<button class="btn sm primary" data-act="drill-errors">🔁 Drill Mistakes (${vm.setStats.wrong + vm.setStats.fixed})</button>`
+              : `<span class="pill diff-Easy">All Clean!</span>`}
+          </div>
+        ` : "";
+
+        el.innerHTML = `<article class="q-card">
+          <div class="q-head">
+            <div class="badges">
+              <span class="pill topic-tilt">${Core.esc(q.domain)}</span>
+              <span class="pill">${q.section} · ${q.module}</span>
+              <span class="pill diff-${q.difficulty}">${q.difficulty}</span>
+              ${q.isTricky ? `<span class="pill tricky">⚡ Tricky</span>` : ""}
+              ${vm.variantCount > 1 ? `<button class="pill variant" data-act="variants" data-vg="${q.variantGroupId}">🔗 Twins (${vm.variantCount})</button>` : ""}
+            </div>
+            <div class="card-tools">
+              ${q.section === "Math" ? `<button class="tool-chip ${vm.sketchOpen ? "on" : ""}" data-act="toggle-sketch" title="Finger Scratchpad">✏️</button>` : ""}
+              ${q.section === "Math" ? `<button class="tool-chip" data-act="formulas" title="SAT Math Reference Sheet">📐</button>` : ""}
+              <button class="star-btn ${vm.starred ? "on" : ""}" data-act="star" title="Bookmark question">${vm.starred ? "★" : "☆"}</button>
+            </div>
+          </div>
+
+          <details class="meta-details">
+            <summary class="meta-summary">
+              <span>${summaryLeft}</span>
+              <span>Sources ▾</span>
+            </summary>
+            <div class="meta-expanded">
+              <div><strong>Sources:</strong> ${q.sources.map(Core.esc).join(", ")}</div>
+              ${q.type === "MCQ" && !q.shuffleOptions ? `<div><strong>Order:</strong> Fixed option order (not shuffled)</div>` : ""}
+              ${q.isTricky ? `<div><strong>Note:</strong> High-trap or unfamiliar SAT pattern worth double-checking.</div>` : ""}
+            </div>
+          </details>
+
+          ${renderPassageHTML(q.passage)}
+          <div class="q-prompt">${q.prompt}</div>
+          ${(q.images || []).map(im => `<div class="diagram-wrap"><div class="diagram-box" data-zoom="${im.src}"><img loading="lazy" src="${im.src}" alt="Diagram"/><span class="zoom-chip">🔍 Zoom</span></div></div>`).join("")}
+          ${scratchHtml}
+          ${answerHtml}
+          ${vm.feedback ? `<div class="feedback ${vm.feedback.type}"><span>${Core.esc(vm.feedback.msg)}</span><span class="tabular">${q.id}</span></div>` : ""}
+          ${vm.revealed && q.explanation ? `<div class="feedback info" style="margin-top:8px;"><span>💡 ${Core.esc(q.explanation)}</span></div>` : ""}
+
+          <div class="note-row">
+            <span>📝</span>
+            <input id="noteField" class="note-input" type="text" placeholder="Add personal note or trap reminder..." value="${Core.esc(vm.note || "")}" />
+          </div>
+          ${endSummaryHtml}
+        </article>`;
+
+        if (vm.sketchOpen) {
+          requestAnimationFrame(() => redrawCanvas(el.querySelector("#scratchCanvas")));
+        }
+        Core.renderMath(el);
+      }
+    };
+  }
+
+  function createListView(el, cb) {
+    el.addEventListener("click", (e) => {
+      const zoomSrc = e.target.closest("[data-zoom]")?.dataset.zoom;
+      if (zoomSrc) { cb.onZoom(zoomSrc); return; }
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "toggle-all") { cb.onToggleAllAnswers(); return; }
+      if (act === "print") { window.print(); return; }
+      const drawer = e.target.closest("[data-drawer]");
+      if (drawer && drawer.classList.contains("closed")) {
+        drawer.classList.remove("closed");
+        drawer.innerHTML = `<strong>Answer:</strong> ${drawer.dataset.ans}`;
+        Core.renderMath(drawer);
+      }
+    });
+
+    return {
+      render(questions, label, showAll, notesMap) {
+        if (!questions.length) { el.innerHTML = `<div class="empty-card">No questions in this set.</div>`; return; }
+        el.innerHTML = `
+          <div class="list-head">
+            <strong>📄 ${Core.esc(label)} (${questions.length})</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn sm" data-act="toggle-all">${showAll ? "🙈 Hide All" : "👁 Show All"}</button>
+              <button class="btn sm" data-act="print">🖨 Print</button>
+            </div>
+          </div>
+          ${questions.map((q, i) => {
+            const ans = q.type === "MCQ"
+              ? (q.options.find(o => o.id === q.correctOptionId)?.text || "See highlighted graph")
+              : q.sprAccepted.display;
+            const note = notesMap[q.id];
+            return `<div class="cram-card">
+              <div class="badges" style="margin-bottom:8px;">
+                <span class="pill tabular">#${i + 1}</span>
+                <span class="pill">${q.section} · ${q.module}</span>
+                <span class="pill diff-${q.difficulty}">${q.difficulty}</span>
+                ${q.isTricky ? `<span class="pill tricky">⚡ Tricky</span>` : ""}
+              </div>
+              ${renderPassageHTML(q.passage)}
+              <div class="q-prompt" style="margin-bottom:8px;">${q.prompt}</div>
+              ${(q.images || []).map(im => `<div class="diagram-wrap"><div class="diagram-box" data-zoom="${im.src}"><img loading="lazy" src="${im.src}" alt="Diagram"/></div></div>`).join("")}
+              <div class="cram-drawer ${showAll ? "" : "closed"}" data-drawer="1" data-ans="${Core.esc(ans)}">
+                ${showAll ? `<strong>Answer:</strong> ${ans}` : "Tap to reveal answer"}
+              </div>
+              ${note ? `<div style="margin-top:8px; font-size:13px; color:var(--muted);">📝 ${Core.esc(note)}</div>` : ""}
+            </div>`;
+          }).join("")}
+        `;
+        Core.renderMath(el);
+      }
+    };
+  }
+
+  function createPickerModalView(el, cb) {
+    let advOpen = false;
+
+    el.addEventListener("click", (e) => {
+      if (e.target === el) { cb.onClose(); return; }
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === "close") cb.onClose();
+      else if (act === "random") cb.onRandom();
+      else if (act === "preset-all") cb.onPreset("all");
+      else if (act === "preset-tricky") cb.onPreset("tricky");
+      else if (act === "preset-review") cb.onPreset("review");
+      else if (act === "preset-mock") cb.onOpenMock();
+      else if (act === "reset-filters") cb.onResetFilters();
+      else if (act === "sec") cb.onSetFilter("section", btn.dataset.val);
+      else if (act === "diff") cb.onSetFilter("difficulty", btn.dataset.val);
+      else if (act === "fmt") cb.onSetFilter("format", btn.dataset.val);
+        else if (act === "skill") cb.onSetFilter("skill", btn.dataset.val);
+        else if (act === "dom") cb.onSetFilter("theme", btn.dataset.val);
+      else if (act === "status") cb.onSetFilter("status", btn.dataset.val);
+      else if (act === "grp") cb.onSetFilter("groupMode", btn.dataset.val);
+      else if (act === "sort") cb.onSetFilter("sort", btn.dataset.val);
+      else if (act === "variant1") cb.onToggleOnePerVariant();
+      else if (act === "theme") cb.onToggleTheme(btn.dataset.val);
+      else if (act === "themes-all") cb.onAllThemes(true);
+      else if (act === "themes-none") cb.onAllThemes(false);
+      else if (act === "src") cb.onToggleSource(btn.dataset.val);
+      else if (act === "mod") cb.onToggleModule(btn.dataset.val);
+      else if (act === "jump") cb.onJumpTo(btn.dataset.tabId, btn.dataset.qId);
+    });
+
+    el.addEventListener("toggle", (e) => {
+      if (e.target.id === "advDetails") advOpen = e.target.open;
+    }, true);
+
+    el.addEventListener("input", (e) => {
+      if (e.target.id === "pickerSearch") cb.onSearch(e.target.value);
+    });
+
+    el.addEventListener("keydown", (e) => {
+      if (e.target.id === "pickerSearch" && e.key === "Enter" && /^\d+$/.test(e.target.value.trim())) {
+        cb.onJumpNumber(Number(e.target.value.trim()));
+      }
+    });
+
+    function buildGridHTML(vm) {
+      if (!vm.tabs.length) {
+        return `<div style="padding:18px 0; text-align:center; color:var(--muted);">No questions match these filters.</div>`;
+      }
+      return vm.tabs.map(t => `
+        <div class="picker-group">
+          <div class="picker-group-title">${Core.esc(t.label)} (${t.ids.length})</div>
+          <div class="picker-grid">
+            ${t.ids.map((id, idx) => {
+              const q = vm.byId[id];
+              const st = vm.states[id] ? `st-${vm.states[id]}` : "";
+              const cur = id === vm.currentId ? "current" : "";
+              return `<button class="picker-tile tabular ${st} ${cur}" data-act="jump" data-tab-id="${t.id}" data-q-id="${id}">
+                ${idx + 1}${q?.isTricky ? "⚡" : ""}
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    return {
+      render(vm) {
+        if (!vm.open) { el.classList.remove("open"); return; }
+        el.classList.add("open");
+
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.id === "pickerSearch") {
+          const gridWrap = el.querySelector("#pickerGridWrap");
+          if (gridWrap) {
+            gridWrap.innerHTML = buildGridHTML(vm);
+            return;
+          }
+        }
+
+        const seg = (act, cur, vals) => `<div class="seg-bar">
+          ${vals.map(([v, l]) => `<button class="${cur === v ? "active" : ""}" data-act="${act}" data-val="${v}">${l}</button>`).join("")}
+        </div>`;
+
+        const advCount = Domain.countAdvancedFilters(vm.filters, vm.groupMode, vm.allSources.length);
+        const isPresetAll = !vm.filters.trickyOnly && vm.filters.status === "Any" && vm.groupMode !== "mock";
+        const isPresetTricky = vm.filters.trickyOnly;
+        const isPresetReview = vm.filters.status === "Review" || vm.filters.status === "Wrong";
+
+        el.innerHTML = `<div class="modal-card">
+          <div class="modal-head">
+            <h2>Choose Study Deck</h2>
+            <div style="display:flex; gap:8px;">
+              <button class="btn sm" data-act="random">🎲 Random</button>
+              <button class="btn sm" data-act="close">✕ Close</button>
+            </div>
+          </div>
+
+          <div class="preset-grid">
+            <button class="preset-card ${isPresetAll ? "active" : ""}" data-act="preset-all">
+              <span class="preset-title">📚 All Topics</span>
+              <span class="preset-sub">Full bank</span>
+            </button>
+            <button class="preset-card ${isPresetTricky ? "active" : ""}" data-act="preset-tricky">
+              <span class="preset-title">⚡ Tricky &amp; New</span>
+              <span class="preset-sub">High-trap focus</span>
+            </button>
+            <button class="preset-card ${isPresetReview ? "active" : ""}" data-act="preset-review">
+              <span class="preset-title">🔁 Review</span>
+              <span class="preset-sub">Missed &amp; starred</span>
+            </button>
+            <button class="preset-card ${vm.groupMode === "mock" ? "active" : ""}" data-act="preset-mock">
+              <span class="preset-title">🧪 Build Mock</span>
+              <span class="preset-sub">Timed-style set</span>
+            </button>
+          </div>
+
+          <div class="filter-block">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="pickerSearch" class="search-input" type="text" placeholder="Search text/skill, or type # + Enter..." value="${Core.esc(vm.filters.search)}" />
+              ${advCount > 0 || vm.filters.section !== "ALL" || vm.filters.skill !== "ALL" || vm.filters.theme !== "ALL" || vm.filters.difficulty !== "ALL" || vm.filters.trickyOnly || vm.filters.search
+                ? `<button class="btn sm" data-act="reset-filters">↺ Reset</button>` : ""}
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-inline">
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <span class="row-label">Section</span>
+                ${seg("sec", vm.filters.section, [["ALL","All"],["RW","R&W"],["Math","Math"]])}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <span class="row-label">Difficulty</span>
+                ${seg("diff", vm.filters.difficulty, [["ALL","All"],["Easy","Easy"],["Medium","Med"],["Hard","Hard"]])}
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <span class="row-label">Theme</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="chip ${vm.filters.theme === "ALL" ? "" : "off"}" data-act="dom" data-val="ALL">All</button>
+              ${(vm.allThemeCounts || []).filter(t => vm.filters.section === "ALL" || t.section === vm.filters.section).map(t => `<button class="chip ${vm.filters.theme === t.domain ? "" : "off"}" data-act="dom" data-val="${Core.esc(t.domain)}">${Core.esc(t.domain)} <small>${t.count}</small></button>`).join("")}
+            </div>
+            ${vm.filters.theme !== "ALL" ? `<span class="row-label" style="margin-top:8px;display:block;">Skill in ${Core.esc(vm.filters.theme)}</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="chip ${vm.filters.skill === "ALL" ? "" : "off"}" data-act="skill" data-val="ALL">All</button>
+              ${(vm.allSkills || []).filter(s => s.domain === vm.filters.theme).map(s => `<button class="chip ${vm.filters.skill === s.skill ? "" : "off"}" data-act="skill" data-val="${Core.esc(s.skill)}">${Core.esc(s.skill)} <small>${s.count}</small></button>`).join("")}
+            </div>` : ""}
+          </div>
+
+          <details class="adv-details" id="advDetails" ${advOpen ? "open" : ""}>
+            <summary class="adv-summary">
+              <span>More Filters &amp; Grouping ${advCount ? `(${advCount} active)` : ""}</span>
+              <span>▾</span>
+            </summary>
+
+            <div class="filter-block" style="margin-top:8px;">
+              <span class="row-label">Status</span>
+              ${seg("status", vm.filters.status, [["Any","Any"],["Unseen","Unseen"],["Review","Missed/★"],["Wrong","Wrong Only"],["Starred","★ Starred"]])}
+            </div>
+
+            <div class="filter-block">
+              <span class="row-label">Format</span>
+              ${seg("fmt", vm.filters.format, [["ALL","All"],["MCQ","MCQ"],["SPR","Grid-In (SPR)"],["DIAGRAM","Has Diagram"]])}
+            </div>
+
+            <div class="filter-block">
+              <span class="row-label">Group By</span>
+              ${seg("grp", vm.groupMode, [["byTopic","Topic"],["bySkill","Skill"],["byFile","Source"],["byOverlap","Overlap"],["allMixed","Mixed"]])}
+            </div>
+
+            <div class="filter-block">
+              <span class="row-label">Sort &amp; Variants</span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                ${seg("sort", vm.filters.sort, [["default","Default"],["overlap","Most Predicted"],["shuffle","Shuffled"]])}
+                <button class="chip ${vm.filters.onePerVariant ? "" : "off"}" data-act="variant1">1 per Twin Group</button>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <span class="row-label">Modules &amp; Sources</span>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${["M1","M2"].map(m => `<button class="chip ${vm.filters.modules.has(m) ? "" : "off"}" data-act="mod" data-val="${m}">${m}</button>`).join("")}
+                ${vm.allSources.map(s => `<button class="chip ${vm.filters.sources.has(s) ? "" : "off"}" data-act="src" data-val="${s}">${Core.esc(s.replace(/\.(pdf|json)$/i,""))}</button>`).join("")}
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="row-label">Topics</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn sm" data-act="themes-all">All</button>
+                  <button class="btn sm" data-act="themes-none">None</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${vm.allThemes.map(t => `<button class="chip ${vm.filters.excludedThemes.has(t) ? "off" : ""}" data-act="theme" data-val="${Core.esc(t)}">${Core.esc(t)}</button>`).join("")}
+              </div>
+            </div>
+          </details>
+
+          <div id="pickerGridWrap">${buildGridHTML(vm)}</div>
+
+          <div class="legend">
+            <span><i class="leg-dot" style="background:var(--mint)"></i>1st Try</span>
+            <span><i class="leg-dot" style="background:var(--gold)"></i>Fixed</span>
+            <span><i class="leg-dot" style="background:var(--coral)"></i>Missed</span>
+            <span><i class="leg-dot" style="background:var(--paper)"></i>Unseen</span>
+            <span>⚡ Tricky</span>
+          </div>
+        </div>`;
+      }
+    };
+  }
+
+  function createUtilityModalsView(els, cb) {
+    let menuTab = "tools";
+
+    Object.values(els).forEach(el => {
+      el.addEventListener("click", (e) => {
+        if (e.target === el) { cb.onCloseAll(); return; }
+        const act = e.target.closest("[data-act]")?.dataset.act;
+        if (!act) return;
+        if (act === "close") cb.onCloseAll();
+        else if (act === "menu-tab") { menuTab = e.target.closest("[data-tab]").dataset.tab; cb.onRenderMenu(); }
+        else if (act === "theme-mode") cb.onSetTheme(e.target.closest("[data-val]").dataset.val);
+        else if (act === "bg") cb.onSetBg(e.target.closest("[data-val]").dataset.val);
+        else if (act === "pref") cb.onTogglePref(e.target.closest("[data-key]").dataset.key);
+        else if (act === "repeat-err") cb.onRepeatErrors();
+        else if (act === "open-mock") cb.onOpenMock();
+        else if (act === "open-formulas") { cb.onCloseAll(); cb.onOpenFormulas(); }
+        else if (act === "reset-set") cb.onResetSet();
+        else if (act === "build-mock") {
+          const sec = els.mock.querySelector("#mockSec").value;
+          const strat = els.mock.querySelector("#mockStrat").value;
+          cb.onBuildMock(sec, strat);
+        }
+        else if (act === "jump-twin") cb.onJumpTwin(e.target.closest("[data-qid]").dataset.qid);
+        else if (act === "copy-sync") cb.onCopySync(els.menu.querySelector("#syncOut").value);
+        else if (act === "merge-sync") cb.onImportSync(els.menu.querySelector("#syncIn").value, true);
+        else if (act === "replace-sync") cb.onImportSync(els.menu.querySelector("#syncIn").value, false);
+        else if (act === "save-cloud") {
+          cb.onSaveCloud({
+            syncKey: els.menu.querySelector("#cloudSyncKey").value.trim(),
+            cloudUrl: els.menu.querySelector("#cloudUrl")?.value.trim() ?? "",
+            cloudAnonKey: els.menu.querySelector("#cloudKey")?.value.trim() ?? ""
+          });
+        }
+        else if (act === "gen-sync-key") {
+          const rnd = "sat-" + Math.random().toString(36).slice(2, 8);
+          const inp = els.menu.querySelector("#cloudSyncKey");
+          if (inp) inp.value = rnd;
+        }
+        else if (act === "copy-sync-link") {
+          const key = els.menu.querySelector("#cloudSyncKey").value.trim();
+          cb.onCopySyncLink(key);
+        }
+        else if (act === "sync-now") cb.onCloudSyncNow();
+        else if (act === "import-json-text") cb.onImportQuestionsText(els.menu.querySelector("#jsonIn").value);
+        else if (act === "clear-custom-bank") cb.onClearCustomBank();
+        else if (act === "reset-all") cb.onResetAll();
+      });
+
+      el.addEventListener("change", (e) => {
+        if (e.target.id === "jsonFileInput" && e.target.files?.[0]) {
+          cb.onImportQuestionsFile(e.target.files[0]);
+        }
+      });
+    });
+
+    return {
+      openZoom(src) {
+        els.zoom.innerHTML = `<div class="modal-card" style="max-width:740px;">
+          <div class="modal-head"><h2>Diagram Zoom</h2><button class="btn sm" data-act="close">✕ Close</button></div>
+          <img class="lightbox-img" src="${src}" alt="Zoomed diagram" />
+        </div>`;
+        els.zoom.classList.add("open");
+      },
+
+      openFormulas() {
+        els.formula.innerHTML = `<div class="modal-card" style="max-width:660px;">
+          <div class="modal-head"><h2>📐 Digital SAT Math Reference</h2><button class="btn sm" data-act="close">✕ Close</button></div>
+          <div class="formula-grid">
+            <div class="formula-box">
+              <h3>2D Geometry</h3>
+              <div>Circle: $A = \\pi r^2$, $C = 2\\pi r$</div>
+              <div>Rectangle: $A = lw$</div>
+              <div>Triangle: $A = \\frac{1}{2}bh$</div>
+              <div>Pythagorean: $a^2 + b^2 = c^2$</div>
+              <div>Circle arc: $360^\\circ = 2\\pi\\text{ rad}$</div>
+            </div>
+            <div class="formula-box">
+              <h3>Special Right Triangles</h3>
+              <div>$45^\\circ\\text{-}45^\\circ\\text{-}90^\\circ$: $x, x, x\\sqrt{2}$</div>
+              <div>$30^\\circ\\text{-}60^\\circ\\text{-}90^\\circ$: $x, x\\sqrt{3}, 2x$</div>
+              <div style="margin-top:4px; color:var(--muted);">Sum of angles in triangle: $180^\\circ$</div>
+            </div>
+            <div class="formula-box">
+              <h3>3D Volumes</h3>
+              <div>Box: $V = lwh$</div>
+              <div>Cylinder: $V = \\pi r^2 h$</div>
+              <div>Sphere: $V = \\frac{4}{3}\\pi r^3$</div>
+              <div>Cone: $V = \\frac{1}{3}\\pi r^2 h$</div>
+              <div>Pyramid: $V = \\frac{1}{3}lwh$</div>
+            </div>
+            <div class="formula-box">
+              <h3>Quadratics &amp; High-Trap Algebra</h3>
+              <div>Vertex: $y = a(x - h)^2 + k$</div>
+              <div>Discriminant: $D = b^2 - 4ac$</div>
+              <div>Sum of roots: $-\\frac{b}{a}$ · Product: $\\frac{c}{a}$</div>
+              <div>No solution lines: equal slope, diff intercept</div>
+              <div>Circle eq: $(x-h)^2 + (y-k)^2 = r^2$</div>
+            </div>
+          </div>
+        </div>`;
+        Core.renderMath(els.formula);
+        els.formula.classList.add("open");
+      },
+
+      openMenu(vm) {
+        if (vm.forceTab) menuTab = vm.forceTab;
+
+        let bodyHtml = "";
+        if (menuTab === "tools") {
+          bodyHtml = `
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Practice Mistakes in Current Set</span>
+                <span class="setting-desc">Drill only missed or retried questions.</span>
+              </div>
+              <button class="btn sm primary" data-act="repeat-err">🔁 Start</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Build Custom Mock Set</span>
+                <span class="setting-desc">Balanced R&amp;W (27) or Math (22) module.</span>
+              </div>
+              <button class="btn sm" data-act="open-mock">🧪 Build</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">SAT Math Reference Sheet</span>
+                <span class="setting-desc">Geometry, triangles, volumes &amp; quadratics.</span>
+              </div>
+              <button class="btn sm" data-act="open-formulas">📐 Open</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Reset Current Set Progress</span>
+                <span class="setting-desc">Clears checkmarks for this active set only.</span>
+              </div>
+              <button class="btn sm danger" data-act="reset-set">↺ Reset Set</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Reset All Progress</span>
+                <span class="setting-desc">Wipes all scores, stars &amp; notes locally.</span>
+              </div>
+              <button class="btn sm danger" data-act="reset-all">⚠️ Wipe All</button>
+            </div>
+          `;
+        } else if (menuTab === "settings") {
+          bodyHtml = `
+            <div class="setting-row" style="flex-wrap:wrap;">
+              <div class="setting-info">
+                <span class="setting-title">Color Theme</span>
+                <span class="setting-desc">Light paper, warm dark, or match device.</span>
+              </div>
+              <div class="seg-bar">
+                ${[["auto","Auto"],["light","☀ Light"],["dark","🌙 Dark"]].map(([v,l]) =>
+                  `<button class="${vm.prefs.theme === v ? "active" : ""}" data-act="theme-mode" data-val="${v}">${l}</button>`
+                ).join("")}
+              </div>
+            </div>
+            <div class="setting-row" style="flex-wrap:wrap;">
+              <div class="setting-info"><span class="setting-title">Paper Background</span></div>
+              <div class="seg-bar">
+                ${[["dots","Dots"],["grid","Grid"],["blank","Plain"]].map(([v,l]) =>
+                  `<button class="${vm.prefs.bgMode === v ? "active" : ""}" data-act="bg" data-val="${v}">${l}</button>`
+                ).join("")}
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Adapt Diagrams for Dark Mode</span>
+                <span class="setting-desc">Softly inverts white math graphs at night.</span>
+              </div>
+              <button class="chip ${vm.prefs.invertDiagrams ? "" : "off"}" data-act="pref" data-key="invertDiagrams">${vm.prefs.invertDiagrams ? "ON" : "OFF"}</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Auto-Next on Correct</span>
+                <span class="setting-desc">Advances automatically after right answer.</span>
+              </div>
+              <button class="chip ${vm.prefs.autoNext ? "" : "off"}" data-act="pref" data-key="autoNext">${vm.prefs.autoNext ? "ON" : "OFF"}</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Re-Queue Missed Questions</span>
+                <span class="setting-desc">Brings missed cards back 3 spots later.</span>
+              </div>
+              <button class="chip ${vm.prefs.autoRequeue ? "" : "off"}" data-act="pref" data-key="autoRequeue">${vm.prefs.autoRequeue ? "ON" : "OFF"}</button>
+            </div>
+          `;
+        } else if (menuTab === "sync") {
+          bodyHtml = `
+            <div class="filter-block">
+              <span class="row-label">Automatic Cloud Sync (PC ↔ Phone)</span>
+              <div style="font-size:12.5px; color:var(--muted);">
+                Enter your personal Sync Key on both PC and phone. Progress merges automatically by newest timestamp.
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input id="cloudSyncKey" class="search-input" type="text" placeholder="Personal Sync Key (e.g. sat-8k2m9p)" value="${Core.esc(vm.prefs.syncKey)}" />
+                <button class="btn sm" data-act="gen-sync-key" title="Generate unique random key">🎲 New</button>
+              </div>
+              ${!vm.hasSiteConfig ? `
+                <details style="margin-top:4px;">
+                  <summary style="cursor:pointer; font-size:12.5px; color:var(--muted);">Supabase Backend Settings (one-time host setup)</summary>
+                  <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                    <input id="cloudUrl" class="search-input" type="url" placeholder="https://xxxx.supabase.co" value="${Core.esc(vm.prefs.cloudUrl)}" />
+                    <input id="cloudKey" class="search-input" type="text" placeholder="Supabase anon public key" value="${Core.esc(vm.prefs.cloudAnonKey)}" />
+                  </div>
+                </details>
+              ` : `<div style="font-size:12px; color:var(--muted);">Cloud backend connected via site config.</div>`}
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button class="btn sm primary" data-act="save-cloud">Save &amp; Sync</button>
+                <button class="btn sm" data-act="copy-sync-link" title="Send this link to your phone to auto-pair">🔗 Copy Phone Link</button>
+                <button class="btn sm" data-act="sync-now">🔄 Sync Now</button>
+              </div>
+              ${vm.cloudMsg ? `<div style="font-size:13px; font-weight:600;">${Core.esc(vm.cloudMsg)}</div>` : ""}
+            </div>
+
+            <div class="filter-block">
+              <span class="row-label">Offline Compressed Sync Code (Fallback)</span>
+              <textarea id="syncOut" class="sync-box" readonly>${Core.esc(vm.syncCode)}</textarea>
+              <div><button class="btn sm" data-act="copy-sync">📋 Copy Code</button></div>
+              <textarea id="syncIn" class="sync-box" placeholder="Paste SAT2:... or legacy sync code here..."></textarea>
+              <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                <button class="btn sm" data-act="merge-sync">Smart Merge</button>
+                <button class="btn sm primary" data-act="replace-sync">Overwrite</button>
+              </div>
+              ${vm.syncMsg ? `<div style="font-size:13px; font-weight:600;">${Core.esc(vm.syncMsg)}</div>` : ""}
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <div class="filter-block">
+              <span class="row-label">Active Question Bank</span>
+              <div style="font-size:14px;">
+                <strong>${Core.esc(vm.bankSourceLabel)}</strong> (${vm.questionCount} questions)
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+                <label class="btn sm primary" style="cursor:pointer;">
+                  📂 Import questions.json
+                  <input id="jsonFileInput" type="file" accept=".json,application/json" style="display:none;" />
+                </label>
+                ${vm.isCustomBank ? `<button class="btn sm danger" data-act="clear-custom-bank">Reset to Default Bank</button>` : ""}
+              </div>
+            </div>
+            <div class="filter-block">
+              <span class="row-label">Or Paste JSON Array</span>
+              <textarea id="jsonIn" class="sync-box" placeholder='Paste output from pipeline.py (questions.json)...'></textarea>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn sm primary" data-act="import-json-text">Import Pasted JSON</button>
+              </div>
+              ${vm.dataMsg ? `<div style="font-size:13px; font-weight:600;">${Core.esc(vm.dataMsg)}</div>` : ""}
+            </div>
+          `;
+        }
+
+        els.menu.innerHTML = `<div class="modal-card" style="max-width:560px;">
+          <div class="modal-head"><h2>Menu &amp; Settings</h2><button class="btn sm" data-act="close">✕ Close</button></div>
+          <div class="menu-tabs">
+            <button class="${menuTab === "tools" ? "active" : ""}" data-act="menu-tab" data-tab="tools">🛠 Tools</button>
+            <button class="${menuTab === "settings" ? "active" : ""}" data-act="menu-tab" data-tab="settings">⚙ Style</button>
+            <button class="${menuTab === "sync" ? "active" : ""}" data-act="menu-tab" data-tab="sync">🔄 Sync</button>
+            <button class="${menuTab === "data" ? "active" : ""}" data-act="menu-tab" data-tab="data">📦 Data</button>
+          </div>
+          ${bodyHtml}
+        </div>`;
+        els.menu.classList.add("open");
+      },
+
+      openMock() {
+        els.mock.innerHTML = `<div class="modal-card" style="max-width:480px;">
+          <div class="modal-head"><h2>🧪 Build Mock Module</h2><button class="btn sm" data-act="close">✕ Close</button></div>
+          <p style="font-size:14px; color:var(--muted); margin-top:0;">Builds a focused practice module from your active sources &amp; topics (targets: 27 R&amp;W / 22 Math).</p>
+          <div class="filter-block"><span class="row-label">Section</span>
+            <select id="mockSec" class="search-input"><option value="RW">R&amp;W Module (Target 27)</option><option value="Math">Math Module (Target 22)</option><option value="Both">Combined R&amp;W + Math</option></select>
+          </div>
+          <div class="filter-block"><span class="row-label">Priority</span>
+            <select id="mockStrat" class="search-input"><option value="balanced">Balanced Mix</option><option value="hard">Hard &amp; Tricky First</option><option value="unseen">Unseen &amp; Missed First</option></select>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+            <button class="btn" data-act="close">Cancel</button>
+            <button class="btn primary" data-act="build-mock">Start Mock</button>
+          </div>
+        </div>`;
+        els.mock.classList.add("open");
+      },
+
+      openVariants(twins, currentId) {
+        els.variant.innerHTML = `<div class="modal-card" style="max-width:580px;">
+          <div class="modal-head"><h2>🔗 Twin / Variant Questions</h2><button class="btn sm" data-act="close">✕ Close</button></div>
+          ${twins.map((q, i) => `<div class="filter-block">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Twin ${i + 1} · ${q.module} · ${q.difficulty}</strong>
+              ${q.id === currentId ? `<span class="pill">Current</span>` : `<button class="btn sm" data-act="jump-twin" data-qid="${q.id}">Open Twin →</button>`}
+            </div>
+            <div style="font-size:14.5px;">${q.prompt}</div>
+          </div>`).join("")}
+        </div>`;
+        Core.renderMath(els.variant);
+        els.variant.classList.add("open");
+      },
+
+      closeAll() {
+        Object.values(els).forEach(el => el.classList.remove("open"));
+      }
+    };
+  }
+
+  // =========================================================================
+  // LAYER 4: APP COORDINATOR
+  // =========================================================================
+  const prefs = Core.loadPrefs();
+  let progress = Core.loadProgress();
+
+  let activeQuestions = SAMPLE_QUESTIONS;
+  let allSources = [];
+  let allThemes = [];
+  let byId = {};
+  let bankSourceLabel = "Built-in Sample Bank";
+  let isCustomBank = false;
+  let hasSiteConfig = false;
+
+  const session = {
+    filters: {
+      section: "ALL", difficulty: "ALL", skill: "ALL", theme: "ALL", format: "ALL", status: "Any", sort: "default", search: "",
+      sources: new Set(), modules: new Set(["M1", "M2"]), excludedThemes: new Set(),
+      trickyOnly: false, onePerVariant: prefs.onePerVariant
+    },
+    groupMode: "allMixed",
+    mockDeck: null,
+    tabs: [],
+    activeTabId: null,
+    queue: [],
+    queueIdx: 0,
+    revealed: false,
+    feedback: null,
+    shuffleCache: {},
+    sketchOpen: false,
+    sketchCache: {},
+    showEndSummary: false,
+    listMode: false,
+    listShowAll: false,
+    pickerOpen: false,
+    autoNextTimer: null,
+    cloudTimer: null,
+    syncState: "none",
+    syncTitle: "",
+    cloudMsg: "",
+    syncMsg: "",
+    dataMsg: ""
+  };
+
+  function setBank(questions, label, custom) {
+    activeQuestions = questions;
+    bankSourceLabel = label;
+    isCustomBank = custom;
+    allSources = Array.from(new Set(questions.flatMap(q => q.sources))).sort();
+    allThemes = Array.from(new Set(questions.map(q => q.domain))).sort();
+    byId = Object.fromEntries(questions.map(q => [q.id, q]));
+    session.filters.sources = new Set(allSources);
+    session.filters.excludedThemes = new Set();
+    session.shuffleCache = {};
+  }
+
+  function clearTimer() {
+    if (session.autoNextTimer) { clearTimeout(session.autoNextTimer); session.autoNextTimer = null; }
+  }
+
+  function rebuildTabs(keepTab = true) {
+    const filtered = Domain.filterQuestions(activeQuestions, session.filters, progress.states, progress.starred);
+    session.tabs = Domain.buildTabs(filtered, session.groupMode, session.filters.sources, allSources, session.mockDeck, session.filters.trickyOnly);
+
+    const match = keepTab && session.tabs.find(t => t.id === session.activeTabId);
+    if (match) {
+      session.activeTabId = match.id;
+      if (!session.queue.length) session.queue = match.ids.slice();
+    } else if (session.tabs.length) {
+      openTab(session.tabs[0].id);
+    } else {
+      session.activeTabId = null;
+      session.queue = [];
+      session.queueIdx = 0;
+    }
+    render();
+  }
+
+  function openTab(tabId) {
+    clearTimer();
+    const tab = session.tabs.find(t => t.id === tabId);
+    if (!tab) return;
+    session.activeTabId = tab.id;
+    session.queue = tab.ids.slice();
+    session.queueIdx = 0;
+    session.revealed = false;
+    session.feedback = null;
+    session.showEndSummary = false;
+  }
+
+  function hasCloudConfig() {
+    return !!(prefs.cloudUrl && prefs.cloudAnonKey && prefs.syncKey);
+  }
+
+  function scheduleCloudPush() {
+    if (!hasCloudConfig()) return;
+    if (!navigator.onLine) {
+      session.syncState = "off"; session.syncTitle = "Offline — saved locally";
+      return;
+    }
+    clearTimeout(session.cloudTimer);
+    session.syncState = "busy"; session.syncTitle = "Syncing...";
+    session.cloudTimer = setTimeout(() => {
+      runFullCloudSync(false);
+    }, 1200);
+  }
+
+  async function runFullCloudSync(showFeedback = false) {
+    if (!hasCloudConfig()) return;
+    session.syncState = "busy"; session.syncTitle = "Syncing...";
+    render();
+    try {
+      const remote = await Core.cloudPull(prefs);
+      if (remote) {
+        progress = Core.mergeProgress(progress, remote);
+        Core.saveProgress(progress);
+      }
+      await Core.cloudPush(prefs, progress);
+      session.syncState = "ok"; session.syncTitle = "Synced to cloud";
+      session.cloudMsg = showFeedback ? "Cloud sync complete!" : "";
+    } catch (err) {
+      session.syncState = "off"; session.syncTitle = "Cloud sync unreachable";
+      session.cloudMsg = showFeedback ? `Sync error: ${err.message}` : "";
+    }
+    render();
+  }
+
+  function scoreAnswer(qId, ok) {
+    const now = Date.now();
+    if (ok) {
+      const wasMissed = progress.states[qId] === "wrong" || progress.missedInRun[qId];
+      progress.states[qId] = wasMissed ? "fixed" : "correct";
+    } else {
+      progress.missedInRun[qId] = true;
+      progress.states[qId] = "wrong";
+      if (prefs.autoRequeue && !session.queue.slice(session.queueIdx + 1).includes(qId)) {
+        session.queue.splice(Math.min(session.queue.length, session.queueIdx + 4), 0, qId);
+      }
+    }
+    progress.stateTs[qId] = now;
+    Core.saveProgress(progress);
+    scheduleCloudPush();
+  }
+
+  function getCardOptions(q) {
+    if (!q || !q.options) return [];
+    const key = `${q.id}_${session.queueIdx}`;
+    if (!session.shuffleCache[key]) session.shuffleCache[key] = Domain.shuffleOptions(q.options, q.shuffleOptions);
+    return session.shuffleCache[key];
+  }
+
+  function resetAllFilters() {
+    session.filters.section = "ALL";
+    session.filters.difficulty = "ALL";
+    session.filters.format = "ALL";
+    session.filters.skill = "ALL";
+    session.filters.theme = "ALL";
+    session.filters.status = "Any";
+    session.filters.sort = "default";
+    session.filters.search = "";
+    session.filters.trickyOnly = false;
+    session.filters.sources = new Set(allSources);
+    session.filters.modules = new Set(["M1", "M2"]);
+    session.filters.excludedThemes = new Set();
+    session.groupMode = "allMixed";
+    session.mockDeck = null;
+  }
+
+  const modalEls = {
+    zoom: document.getElementById("zoomModal"),
+    menu: document.getElementById("menuModal"),
+    mock: document.getElementById("mockModal"),
+    variant: document.getElementById("variantModal"),
+    formula: document.getElementById("formulaModal")
+  };
+
+  async function renderMenuModal(forceTab = null) {
+    const code = await Core.encodeSync(progress);
+    modalsView.openMenu({
+      prefs,
+      syncCode: code,
+      syncMsg: session.syncMsg,
+      cloudMsg: session.cloudMsg,
+      dataMsg: session.dataMsg,
+      hasSiteConfig,
+      bankSourceLabel,
+      questionCount: activeQuestions.length,
+      isCustomBank,
+      forceTab
+    });
+  }
+
+  function drillErrors() {
+    const tab = session.tabs.find(t => t.id === session.activeTabId);
+    if (!tab) return;
+    const errs = tab.ids.filter(id => progress.states[id] === "wrong" || progress.states[id] === "fixed");
+    modalsView.closeAll();
+    if (!errs.length) {
+      session.feedback = { type: "info", msg: "No missed or retried questions in this set yet!" };
+      render(); return;
+    }
+    session.queue = errs; session.queueIdx = 0; session.revealed = false; session.feedback = null; session.showEndSummary = false;
+    render();
+  }
+
+  const modalsView = createUtilityModalsView(modalEls, {
+    onCloseAll: () => modalsView.closeAll(),
+    onRenderMenu: () => renderMenuModal(),
+    onOpenFormulas: () => modalsView.openFormulas(),
+    onSetTheme: (t) => { prefs.theme = t; Core.savePrefs(prefs); Core.applyAppearance(prefs); renderMenuModal(); render(); },
+    onSetBg: (bg) => { prefs.bgMode = bg; Core.savePrefs(prefs); Core.applyAppearance(prefs); renderMenuModal(); },
+    onTogglePref: (k) => { prefs[k] = !prefs[k]; Core.savePrefs(prefs); Core.applyAppearance(prefs); renderMenuModal(); },
+    onRepeatErrors: drillErrors,
+    onOpenMock: () => { modalsView.closeAll(); modalsView.openMock(); },
+    onResetSet: () => {
+      const tab = session.tabs.find(t => t.id === session.activeTabId);
+      if (!tab) return;
+      tab.ids.forEach(id => {
+        delete progress.states[id]; delete progress.stateTs[id]; delete progress.missedInRun[id];
+      });
+      Core.saveProgress(progress); scheduleCloudPush();
+      modalsView.closeAll(); openTab(tab.id); render();
+    },
+    onCopySync: async (val) => {
+      try { await navigator.clipboard.writeText(val); } catch {}
+      session.syncMsg = "Copied compressed sync code!";
+      renderMenuModal("sync");
+    },
+    onImportSync: async (raw, merge) => {
+      try {
+        const inc = await Core.decodeSync(raw);
+        if (merge) {
+          progress = Core.mergeProgress(progress, inc);
+        } else {
+          progress = { ...Core.emptyProgress(), ...inc };
+        }
+        Core.saveProgress(progress); scheduleCloudPush();
+        session.syncMsg = merge ? "Smart-merged by newest timestamp!" : "Overwrote local progress!";
+        renderMenuModal("sync");
+        render();
+      } catch {
+        session.syncMsg = "Invalid sync code — check paste.";
+        renderMenuModal("sync");
+      }
+    },
+    onSaveCloud: async (cfg) => {
+      prefs.syncKey = cfg.syncKey;
+      if (!hasSiteConfig) {
+        prefs.cloudUrl = cfg.cloudUrl;
+        prefs.cloudAnonKey = cfg.cloudAnonKey;
+      }
+      Core.savePrefs(prefs);
+      if (!hasCloudConfig()) {
+        session.cloudMsg = "Enter Sync Key and Supabase URL/Key to enable Cloud Sync.";
+        renderMenuModal("sync");
+        return;
+      }
+      await runFullCloudSync(true);
+      renderMenuModal("sync");
+    },
+    onCloudSyncNow: async () => {
+      await runFullCloudSync(true);
+      renderMenuModal("sync");
+    },
+    onCopySyncLink: async (key) => {
+      if (!key) {
+        session.cloudMsg = "Generate or enter a Sync Key first.";
+        renderMenuModal("sync"); return;
+      }
+      const u = new URL(window.location.href);
+      u.searchParams.set("sync", key);
+      try { await navigator.clipboard.writeText(u.toString()); } catch {}
+      session.cloudMsg = "Copied phone pairing link! Open it on your phone once.";
+      renderMenuModal("sync");
+    },
+    onImportQuestionsFile: async (file) => {
+      try {
+        const txt = await file.text();
+        const normalized = Domain.normalizeBank(JSON.parse(txt));
+        await DB.set("custom_questions", normalized);
+        await DB.set("custom_label", file.name);
+        setBank(normalized, `Imported: ${file.name}`, true);
+        session.dataMsg = `Loaded ${normalized.length} questions from ${file.name}!`;
+        rebuildTabs(false);
+        renderMenuModal("data");
+      } catch (err) {
+        session.dataMsg = `Import error: ${err.message}`;
+        renderMenuModal("data");
+      }
+    },
+    onImportQuestionsText: async (raw) => {
+      try {
+        const normalized = Domain.normalizeBank(JSON.parse(raw));
+        await DB.set("custom_questions", normalized);
+        await DB.set("custom_label", "Pasted JSON");
+        setBank(normalized, "Imported: Pasted JSON", true);
+        session.dataMsg = `Loaded ${normalized.length} questions!`;
+        rebuildTabs(false);
+        renderMenuModal("data");
+      } catch (err) {
+        session.dataMsg = `Import error: ${err.message}`;
+        renderMenuModal("data");
+      }
+    },
+    onClearCustomBank: async () => {
+      await DB.del("custom_questions");
+      await DB.del("custom_label");
+      await loadInitialBank();
+      session.dataMsg = "Restored default question bank.";
+      rebuildTabs(false);
+      renderMenuModal("data");
+    },
+    onResetAll: () => {
+      progress = Core.emptyProgress();
+      Core.saveProgress(progress);
+      scheduleCloudPush();
+      modalsView.closeAll();
+      rebuildTabs(true);
+    },
+    onBuildMock: (sec, strat) => {
+      const ids = Domain.pickMockIds(
+        Domain.filterQuestions(activeQuestions, session.filters, progress.states, progress.starred),
+        sec, strat, progress.states
+      );
+      session.mockDeck = { title: `Mock ${sec} (${ids.length})`, ids };
+      session.groupMode = "mock";
+      modalsView.closeAll();
+      rebuildTabs(false);
+    },
+    onJumpTwin: (qId) => {
+      modalsView.closeAll();
+      const tab = session.tabs.find(t => t.ids.includes(qId));
+      if (tab) { openTab(tab.id); session.queueIdx = session.queue.indexOf(qId); render(); return; }
+      session.groupMode = "allMixed"; rebuildTabs(false);
+      const idx = session.queue.indexOf(qId);
+      if (idx !== -1) { session.queueIdx = idx; render(); }
+    }
+  });
+
+  function moveQuestion(delta) {
+    clearTimer();
+    const next = session.queueIdx + delta;
+    if (next < 0 || next >= session.queue.length) return;
+    session.queueIdx = next; session.revealed = false; session.feedback = null;
+    session.showEndSummary = (next === session.queue.length - 1);
+    render();
+  }
+
+  const chromeView = createChromeView({
+    topBar: document.getElementById("topBar"),
+    banner: document.getElementById("activeBanner"),
+    bottomWrap: document.getElementById("bottomWrap"),
+    bottomCapsule: document.getElementById("bottomCapsule")
+  }, {
+    onMove: moveQuestion,
+    onShowAnswer: () => {
+      const q = byId[session.queue[session.queueIdx]];
+      if (!q) return;
+      session.revealed = true;
+      session.feedback = {
+        type: "info",
+        msg: q.type === "MCQ" ? "Answer revealed (tap an option to score)." : `Accepted: ${q.sprAccepted?.display || ""}`
+      };
+      render();
+    },
+    onOpenPicker: () => { session.pickerOpen = true; render(); },
+    onToggleList: () => { session.listMode = !session.listMode; render(); },
+    onToggleTheme: () => {
+      const cur = Core.resolveTheme(prefs.theme);
+      prefs.theme = cur === "dark" ? "light" : "dark";
+      Core.savePrefs(prefs);
+      render();
+    },
+    onOpenMenu: () => { session.syncMsg = ""; session.cloudMsg = ""; session.dataMsg = ""; renderMenuModal(); },
+    onClearQuickMode: () => { resetAllFilters(); rebuildTabs(false); }
+  });
+
+  const stripView = createCompactStripView(document.getElementById("compactStrip"), {
+    onJump: (qId) => {
+      clearTimer();
+      const idx = session.queue.indexOf(qId);
+      if (idx !== -1) {
+        session.queueIdx = idx; session.revealed = false; session.feedback = null;
+        session.showEndSummary = (idx === session.queue.length - 1);
+        render();
+      }
+    },
+    onToggleSummary: () => { session.showEndSummary = !session.showEndSummary; render(); }
+  });
+
+  const workspaceEl = document.getElementById("workspaceCenter");
+  const cardView = createQuestionCardView(workspaceEl, {
+    onZoom: (src) => modalsView.openZoom(src),
+    onOpenPicker: () => { session.pickerOpen = true; render(); },
+    onOpenData: () => { session.dataMsg = ""; renderMenuModal("data"); },
+    onOpenFormulas: () => modalsView.openFormulas(),
+    onToggleSketch: () => { session.sketchOpen = !session.sketchOpen; render(); },
+    onSaveStrokes: (strokes) => {
+      const qId = session.queue[session.queueIdx];
+      if (qId) session.sketchCache[qId] = strokes;
+    },
+    onSwipeMove: moveQuestion,
+    onDrillErrors: drillErrors,
+    onToggleStar: () => {
+      const qId = session.queue[session.queueIdx];
+      if (!qId) return;
+      progress.starred[qId] = !progress.starred[qId];
+      progress.starTs[qId] = Date.now();
+      Core.saveProgress(progress); scheduleCloudPush();
+      render();
+    },
+    onSaveNote: (text) => {
+      const qId = session.queue[session.queueIdx];
+      if (!qId) return;
+      progress.notes[qId] = text.trim();
+      progress.noteTs[qId] = Date.now();
+      Core.saveProgress(progress); scheduleCloudPush();
+    },
+    onOpenVariants: (vgId) => {
+      const qId = session.queue[session.queueIdx];
+      modalsView.openVariants(activeQuestions.filter(q => q.variantGroupId === vgId), qId);
+    },
+    onSelectOption: (optId) => {
+      clearTimer();
+      const q = byId[session.queue[session.queueIdx]];
+      if (!q) return;
+      const ok = optId === q.correctOptionId;
+      scoreAnswer(q.id, ok);
+      session.revealed = true;
+      session.showEndSummary = (session.queueIdx === session.queue.length - 1);
+      session.feedback = {
+        selectedId: optId, ok,
+        type: ok ? (progress.states[q.id] === "fixed" ? "retry" : "ok") : "err",
+        msg: ok
+          ? (progress.states[q.id] === "fixed" ? "Fixed on retry!" : "Correct!")
+          : (prefs.autoRequeue ? "Missed — re-queued +3 cards ahead." : "Incorrect.")
+      };
+      render();
+      if (ok && prefs.autoNext && session.queueIdx < session.queue.length - 1) {
+        session.autoNextTimer = setTimeout(() => moveQuestion(1), 620);
+      }
+    },
+    onSubmitSpr: (raw) => {
+      clearTimer();
+      const q = byId[session.queue[session.queueIdx]];
+      if (!q) return;
+      const res = Domain.validateSPR(raw, q.sprAccepted);
+      if (!res.syntax) { scoreAnswer(q.id, res.ok); session.revealed = true; }
+      session.showEndSummary = (!res.syntax && session.queueIdx === session.queue.length - 1);
+      session.feedback = {
+        sprVal: raw, ok: res.ok,
+        type: res.ok ? (progress.states[q.id] === "fixed" ? "retry" : "ok") : (res.syntax ? "info" : "err"),
+        msg: !res.ok && !res.syntax && prefs.autoRequeue ? `${res.msg} Re-queued +3 cards ahead.` : res.msg
+      };
+      render();
+      if (res.ok && prefs.autoNext && session.queueIdx < session.queue.length - 1) {
+        session.autoNextTimer = setTimeout(() => moveQuestion(1), 650);
+      }
+    }
+  });
+
+  const listView = createListView(workspaceEl, {
+    onZoom: (src) => modalsView.openZoom(src),
+    onToggleAllAnswers: () => { session.listShowAll = !session.listShowAll; render(); }
+  });
+
+  const pickerView = createPickerModalView(document.getElementById("pickerModal"), {
+    onClose: () => { session.pickerOpen = false; render(); },
+    onRandom: () => {
+      if (!session.tabs.length) return;
+      const t = session.tabs[Math.floor(Math.random() * session.tabs.length)];
+      openTab(t.id);
+      session.queueIdx = Math.floor(Math.random() * session.queue.length);
+      session.pickerOpen = false;
+      render();
+    },
+    onPreset: (kind) => {
+      session.mockDeck = null;
+      if (kind === "all") {
+        session.filters.trickyOnly = false;
+        session.filters.status = "Any";
+        session.groupMode = "allMixed";
+      } else if (kind === "tricky") {
+        session.filters.trickyOnly = true;
+        session.filters.status = "Any";
+        session.groupMode = "allMixed";
+      } else if (kind === "review") {
+        session.filters.trickyOnly = false;
+        session.filters.status = "Review";
+        session.groupMode = "allMixed";
+      }
+      rebuildTabs(false);
+    },
+    onOpenMock: () => { session.pickerOpen = false; render(); modalsView.openMock(); },
+    onResetFilters: () => { resetAllFilters(); rebuildTabs(false); },
+    onSetFilter: (k, v) => {
+      if (k === "groupMode") { session.groupMode = v; session.mockDeck = null; }
+      else { session.filters[k] = v; if (k === "section") { session.filters.skill = "ALL"; session.filters.theme = "ALL"; } if (k === "theme") session.filters.skill = "ALL"; }
+      rebuildTabs(false);
+    },
+    onToggleOnePerVariant: () => {
+      session.filters.onePerVariant = !session.filters.onePerVariant;
+      prefs.onePerVariant = session.filters.onePerVariant;
+      Core.savePrefs(prefs);
+      rebuildTabs(false);
+    },
+    onToggleTheme: (th) => {
+      if (session.filters.excludedThemes.has(th)) session.filters.excludedThemes.delete(th);
+      else session.filters.excludedThemes.add(th);
+      rebuildTabs(false);
+    },
+    onAllThemes: (enableAll) => {
+      session.filters.excludedThemes.clear();
+      if (!enableAll) allThemes.forEach(t => session.filters.excludedThemes.add(t));
+      rebuildTabs(false);
+    },
+    onToggleSource: (s) => {
+      if (session.filters.sources.has(s)) { if (session.filters.sources.size > 1) session.filters.sources.delete(s); }
+      else session.filters.sources.add(s);
+      rebuildTabs(false);
+    },
+    onToggleModule: (m) => {
+      if (session.filters.modules.has(m)) { if (session.filters.modules.size > 1) session.filters.modules.delete(m); }
+      else session.filters.modules.add(m);
+      rebuildTabs(false);
+    },
+    onSearch: (val) => { session.filters.search = val; rebuildTabs(true); },
+    onJumpNumber: (num) => {
+      const idx = Math.max(0, Math.min(session.queue.length - 1, num - 1));
+      if (session.queue.length) { session.queueIdx = idx; session.pickerOpen = false; session.revealed = false; session.feedback = null; render(); }
+    },
+    onJumpTo: (tabId, qId) => {
+      openTab(tabId);
+      const idx = session.queue.indexOf(qId);
+      if (idx !== -1) session.queueIdx = idx;
+      session.pickerOpen = false;
+      render();
+    }
+  });
+
+  function render() {
+    const resolvedTheme = Core.applyAppearance(prefs);
+    const tab = session.tabs.find(t => t.id === session.activeTabId);
+    const curQ = byId[session.queue[session.queueIdx]];
+
+    let activeModeLabel = "";
+    if (session.groupMode === "mock" && session.mockDeck) activeModeLabel = `🧪 ${session.mockDeck.title}`;
+    else if (session.filters.trickyOnly) activeModeLabel = "⚡ Viewing Tricky & New questions only";
+    else if (session.filters.status === "Review") activeModeLabel = "🔁 Reviewing Missed & Starred questions";
+    else if (session.filters.status === "Starred") activeModeLabel = "★ Viewing Starred questions only";
+    else if (session.filters.status === "Wrong") activeModeLabel = "🔁 Viewing Wrong / Retried questions";
+
+    chromeView.render({
+      setLabel: tab ? tab.label : "No Matching Set",
+      topicLabel: curQ ? curQ.domain : "Empty",
+      posLabel: session.queue.length ? `${session.queueIdx + 1}/${session.queue.length}` : "0/0",
+      canPrev: session.queueIdx > 0,
+      canNext: session.queueIdx < session.queue.length - 1,
+      listMode: session.listMode,
+      hasCard: !!curQ,
+      resolvedTheme,
+      activeModeLabel,
+      syncState: hasCloudConfig() ? session.syncState : "none",
+      syncTitle: session.syncTitle
+    });
+
+    const stripItems = tab ? tab.ids.map(id => byId[id]).filter(Boolean) : [];
+    stripView.render(stripItems, curQ?.id, progress.states);
+
+    if (session.listMode) {
+      listView.render(stripItems, tab ? tab.label : "Set", session.listShowAll, progress.notes);
+    } else {
+      const vCount = curQ?.variantGroupId ? activeQuestions.filter(x => x.variantGroupId === curQ.variantGroupId).length : 0;
+      const setStats = { ok: 0, fixed: 0, wrong: 0 };
+      stripItems.forEach(item => {
+        const s = progress.states[item.id];
+        if (s === "correct") setStats.ok++;
+        else if (s === "fixed") setStats.fixed++;
+        else if (s === "wrong") setStats.wrong++;
+      });
+
+      cardView.render(curQ, {
+        totalCount: activeQuestions.length,
+        options: getCardOptions(curQ),
+        revealed: session.revealed,
+        feedback: session.feedback,
+        starred: !!(curQ && progress.starred[curQ.id]),
+        note: curQ ? (progress.notes[curQ.id] || "") : "",
+        strokes: curQ ? (session.sketchCache[curQ.id] || []) : [],
+        sketchOpen: !!(curQ && curQ.section === "Math" && session.sketchOpen),
+        showEndSummary: session.showEndSummary,
+        setStats,
+        variantCount: vCount
+      });
+    }
+
+    pickerView.render({
+      open: session.pickerOpen,
+      filters: session.filters,
+      groupMode: session.groupMode,
+      tabs: session.tabs,
+      byId,
+      states: progress.states,
+      currentId: curQ?.id,
+      allSources,
+      allThemes,
+      allSkills: (() => {
+        const m = new Map();
+        activeQuestions.forEach(q => {
+          const k = q.section + "|" + q.skill;
+          if (!m.has(k)) m.set(k, { section: q.section, domain: q.domain, skill: q.skill, count: 0 });
+          m.get(k).count++;
+        });
+        return [...m.values()].sort((a, b) => b.count - a.count);
+      })(),
+      allThemeCounts: (() => {
+        const m = new Map();
+        activeQuestions.forEach(q => {
+          const k = q.section + "|" + q.domain;
+          if (!m.has(k)) m.set(k, { section: q.section, domain: q.domain, count: 0 });
+          m.get(k).count++;
+        });
+        return [...m.values()].sort((a, b) => (a.section === b.section ? b.count - a.count : a.section < b.section ? 1 : -1));
+      })()
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      session.pickerOpen = false;
+      modalsView.closeAll();
+      render();
+      return;
+    }
+    const activeTag = document.activeElement?.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
+    if (session.pickerOpen || Object.values(modalEls).some(m => m.classList.contains("open"))) return;
+
+    if (e.key === "ArrowLeft" && session.queueIdx > 0) {
+      moveQuestion(-1);
+    } else if ((e.key === "ArrowRight" || e.key === "Enter") && session.queueIdx < session.queue.length - 1) {
+      moveQuestion(1);
+    } else if (e.key.toLowerCase() === "s") {
+      const q = byId[session.queue[session.queueIdx]];
+      if (q) { session.revealed = true; session.feedback = { type: "info", msg: q.type === "MCQ" ? "Answer revealed." : `Accepted: ${q.sprAccepted?.display || ""}` }; render(); }
+    } else if (["1","2","3","4"].includes(e.key)) {
+      const q = byId[session.queue[session.queueIdx]];
+      if (q && q.type === "MCQ") {
+        const opts = getCardOptions(q);
+        const picked = opts[Number(e.key) - 1];
+        if (picked) {
+          const btn = workspaceEl.querySelector(`[data-opt-id="${picked.id}"]`);
+          if (btn) btn.click();
+        }
+      }
+    }
+  });
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (prefs.theme === "auto") render();
+    });
+  }
+
+  async function loadInitialBank() {
+    const custom = await DB.get("custom_questions");
+    if (Array.isArray(custom) && custom.length) {
+      const lbl = (await DB.get("custom_label")) || "Imported Bank";
+      setBank(custom, `Imported: ${lbl}`, true);
+      return;
+    }
+    try {
+      const res = await fetch("./questions.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const normalized = Domain.normalizeBank(data);
+        const batchSuffix = data && !Array.isArray(data) && data.batch ? ` · ${data.batch}` : "";
+        setBank(normalized, `questions.json${batchSuffix}`, false);
+        return;
+      }
+    } catch {}
+    setBank(SAMPLE_QUESTIONS, "Built-in Sample Bank", false);
+  }
+
+  async function loadSiteSyncConfig() {
+    try {
+      const res = await fetch("./sync-config.json", { cache: "no-store" });
+      if (res.ok) {
+        const cfg = await res.json();
+        if (cfg && cfg.supabaseUrl && cfg.supabaseKey) {
+          prefs.cloudUrl = cfg.supabaseUrl;
+          prefs.cloudAnonKey = cfg.supabaseKey;
+          hasSiteConfig = true;
+        }
+      }
+    } catch {}
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    Core.applyAppearance(prefs);
+    const urlSync = new URLSearchParams(window.location.search).get("sync");
+    if (urlSync && urlSync.trim()) {
+      prefs.syncKey = urlSync.trim();
+      Core.savePrefs(prefs);
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("sync");
+      window.history.replaceState({}, "", cleanUrl.toString());
+    }
+    await loadSiteSyncConfig();
+    await loadInitialBank();
+    rebuildTabs(false);
+    if (hasCloudConfig() && navigator.onLine) {
+      runFullCloudSync(false);
+    }
+    setTimeout(() => Core.renderMath(workspaceEl), 250);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && hasCloudConfig() && navigator.onLine) {
+      runFullCloudSync(false);
+    }
+  });
+  window.addEventListener("online", () => {
+    if (hasCloudConfig()) runFullCloudSync(false);
+  });
+})();
+</script>
+</body>
+</html>
